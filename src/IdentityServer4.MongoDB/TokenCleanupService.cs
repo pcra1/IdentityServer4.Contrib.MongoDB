@@ -25,40 +25,52 @@ namespace IdentityServer4.MongoDB
       if (_options.Interval < 1) throw new ArgumentException("interval must be more than 1 second");
     }
 
-    public override Task StopAsync(CancellationToken cancellationToken)
-    {
-      _logger.LogDebug("Stopping grant removal");
-      return base.StopAsync(cancellationToken);
-    }
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-      _logger.LogDebug("Starting grant removal");
-      if (_options.Enable)
-      {
-        while (!stoppingToken.IsCancellationRequested)
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-          await RemoveExpiredGrantsAsync().ConfigureAwait(false);
+            await Task.Yield();
 
-          stoppingToken.WaitHandle.WaitOne(_options.Interval * 1000); // ms
+            if (!_options.Enable)
+            {
+                _logger.LogDebug("Grant removal is not enabled");
+                return;
+            }
+
+            if (_options.Interval < 1)
+            {
+                _logger.LogDebug("Grant removal interval must be more than 1 second");
+                return;
+            }
+
+            try
+            {
+                _logger.LogDebug("Grant removal started");
+
+                while (!stoppingToken.IsCancellationRequested)
+                {
+                    await Task.Delay(_options.Interval * 1000, stoppingToken); // ms
+                    await RemoveExpiredGrantsAsync();
+                }
+            }
+            catch (TaskCanceledException)
+            {
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error running grant removal: {exception}", ex.Message);
+            }
+            finally
+            {
+                _logger.LogDebug("Grant removal ended");
+            }
         }
-      }
-    }
 
-    private async Task RemoveExpiredGrantsAsync()
-    {
-      try
-      {
-        using (var serviceScope = _serviceProvider.GetRequiredService<IServiceScopeFactory>().CreateScope())
+        private async Task RemoveExpiredGrantsAsync()
         {
-          var tokenCleanup = serviceScope.ServiceProvider.GetRequiredService<TokenCleanup>();
-          await tokenCleanup.RemoveExpiredGrantsAsync();
+            using (var serviceScope = _serviceProvider.GetRequiredService<IServiceScopeFactory>().CreateScope())
+            {
+                var tokenCleanup = serviceScope.ServiceProvider.GetRequiredService<TokenCleanup>();
+                await tokenCleanup.RemoveExpiredGrantsAsync();
+            }
         }
-      }
-      catch (Exception ex)
-      {
-        _logger.LogError("Exception removing expired grants: {exception}", ex.Message);
-      }
     }
-  }
 }
