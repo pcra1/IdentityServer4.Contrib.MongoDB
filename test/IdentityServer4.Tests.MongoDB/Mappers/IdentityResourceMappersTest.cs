@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
-using IdentityServer4.MongoDB.Entities;
-using IdentityServer4.MongoDB.Mappers;
+using Open.IdentityServer.MongoDB.Entities;
+using Open.IdentityServer.MongoDB.Mappers;
 using Xunit;
 
-namespace IdentityServer4.Tests.MongoDB.Mappers
+namespace Open.IdentityServer.Tests.MongoDB.Mappers
 {
     public class IdentityResourceMappersTest
     {

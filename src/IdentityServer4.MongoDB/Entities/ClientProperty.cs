@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace IdentityServer4.MongoDB.Entities
+namespace Open.IdentityServer.MongoDB.Entities
 {
     public class ClientProperty
     {

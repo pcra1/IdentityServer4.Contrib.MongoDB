@@ -1,8 +1,8 @@
 using System;
-using IdentityServer4.MongoDB.Mappers;
+using Open.IdentityServer.MongoDB.Mappers;
 using Xunit;
 
-namespace IdentityServer4.Tests.MongoDB.Mappers
+namespace Open.IdentityServer.Tests.MongoDB.Mappers
 {
     public class PersistedGrantMappersTest
     {
@@ -31,7 +31,7 @@ namespace IdentityServer4.Tests.MongoDB.Mappers
         [Fact]
         public void UpdateEntity_OverwritesExistingValues()
         {
-            IdentityServer4.MongoDB.Entities.PersistedGrant target = new IdentityServer4.MongoDB.Entities.PersistedGrant
+            Open.IdentityServer.MongoDB.Entities.PersistedGrant target = new Open.IdentityServer.MongoDB.Entities.PersistedGrant
             {
                 Key = "old",
                 Data = "old"

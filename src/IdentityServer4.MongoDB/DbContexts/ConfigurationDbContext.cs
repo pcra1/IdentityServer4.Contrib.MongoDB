@@ -1,15 +1,15 @@
 ﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
-using IdentityServer4.MongoDB.Configuration;
-using IdentityServer4.MongoDB.Entities;
-using IdentityServer4.MongoDB.Interfaces;
+using Open.IdentityServer.MongoDB.Configuration;
+using Open.IdentityServer.MongoDB.Entities;
+using Open.IdentityServer.MongoDB.Interfaces;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace IdentityServer4.MongoDB.DbContexts
+namespace Open.IdentityServer.MongoDB.DbContexts
 {
     public class ConfigurationDbContext : MongoDBContextBase, IConfigurationDbContext
     {

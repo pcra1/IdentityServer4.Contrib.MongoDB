@@ -1,9 +1,9 @@
-﻿using IdentityServer4.MongoDB.Configuration;
+﻿using Open.IdentityServer.MongoDB.Configuration;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using System;
 
-namespace IdentityServer4.MongoDB.DbContexts
+namespace Open.IdentityServer.MongoDB.DbContexts
 {
     public class MongoDBContextBase : IDisposable
     {

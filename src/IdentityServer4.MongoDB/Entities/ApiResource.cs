@@ -3,7 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace IdentityServer4.MongoDB.Entities
+namespace Open.IdentityServer.MongoDB.Entities
 {
     public class ApiResource
     {

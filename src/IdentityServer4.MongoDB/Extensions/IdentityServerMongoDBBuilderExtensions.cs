@@ -2,16 +2,16 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityServer4.MongoDB;
-using IdentityServer4.MongoDB.Configuration;
-using IdentityServer4.MongoDB.DbContexts;
-using IdentityServer4.MongoDB.Entities;
-using IdentityServer4.MongoDB.Interfaces;
-using IdentityServer4.MongoDB.Options;
-using IdentityServer4.MongoDB.Services;
-using IdentityServer4.MongoDB.Stores;
-using IdentityServer4.Services;
-using IdentityServer4.Stores;
+using Open.IdentityServer.MongoDB;
+using Open.IdentityServer.MongoDB.Configuration;
+using Open.IdentityServer.MongoDB.DbContexts;
+using Open.IdentityServer.MongoDB.Entities;
+using Open.IdentityServer.MongoDB.Interfaces;
+using Open.IdentityServer.MongoDB.Options;
+using Open.IdentityServer.MongoDB.Services;
+using Open.IdentityServer.MongoDB.Stores;
+using Open.IdentityServer.Services;
+using Open.IdentityServer.Stores;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using MongoDB.Bson.Serialization;

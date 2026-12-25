@@ -1,6 +1,6 @@
 ﻿using MongoDB.Driver;
 
-namespace IdentityServer4.MongoDB.Configuration
+namespace Open.IdentityServer.MongoDB.Configuration
 {
     public class MongoDBConfiguration
     {

@@ -1,4 +1,4 @@
-﻿using IdentityServer4.MongoDB.Options;
+﻿using Open.IdentityServer.MongoDB.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -6,7 +6,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace IdentityServer4.MongoDB
+namespace Open.IdentityServer.MongoDB
 {
   /// <summary>
   /// Helper to cleanup expired persisted grants.

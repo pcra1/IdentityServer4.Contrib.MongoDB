@@ -16,7 +16,7 @@ namespace Host
     {
         public static void Main(string[] args)
         {
-            Console.Title = "IdentityServer4";
+            Console.Title = "Open.IdentityServer";
 
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Debug()

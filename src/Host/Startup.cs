@@ -3,10 +3,10 @@
 
 
 using Host.Configuration;
-using IdentityServer4;
-using IdentityServer4.MongoDB.Interfaces;
-using IdentityServer4.MongoDB.Mappers;
-using IdentityServer4.Quickstart.UI;
+using Open.IdentityServer;
+using Open.IdentityServer.MongoDB.Interfaces;
+using Open.IdentityServer.MongoDB.Mappers;
+using Open.IdentityServer.Quickstart.UI;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;

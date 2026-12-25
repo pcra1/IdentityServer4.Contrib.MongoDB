@@ -1,12 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>MongoDB persistence layer for IdentityServer4</Description>
+    <Description>MongoDB persistence layer for Open.IdentityServer</Description>
     <VersionPrefix>5.0.0-rc.1</VersionPrefix>
     <Authors>Diogo Damiani</Authors>
     <TargetFramework>net10.0</TargetFramework>
-    <AssemblyName>IdentityServer4.Contrib.MongoDB</AssemblyName>
-    <PackageId>IdentityServer4.Contrib.MongoDB</PackageId>
+    <AssemblyName>Open.IdentityServer.Contrib.MongoDB</AssemblyName>
+    <PackageId>Open.IdentityServer.Contrib.MongoDB</PackageId>
     <PackageTags>OAuth2;OAuth 2.0;OpenID Connect;Security;Identity;IdentityServer;MongoDB</PackageTags>
     <PackageIconUrl>https://identityserver.github.io/Documentation/assets/images/icons/IDserver_icon128.jpg</PackageIconUrl>
     <PackageProjectUrl>https://github.com/diogodamiani/IdentityServer4.MongoDB</PackageProjectUrl>
@@ -16,7 +16,7 @@
     <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
     <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
     <Version>5.0.0-rc.1</Version>
-    <PackageReleaseNotes>Migration to .NET 10 and IdentityServer 4.1.2
+    <PackageReleaseNotes>Migration to .NET 10 and Open.IdentityServer 3.1.6
 MongoDB.Driver 3.x
 AutoMapper replaced by built-in mappers
 Fix loading of clients that have claims</PackageReleaseNotes>
@@ -27,15 +27,13 @@ Fix loading of clients that have claims</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="IdentityServer4" Version="4.1.2" />
+    <PackageReference Include="Open.IdentityServer" Version="3.1.6" />
     <PackageReference Include="MongoDB.Driver" Version="3.14.2" />
   </ItemGroup>
 
-  <!-- IdentityServer4 is archived and asks for vulnerable versions of these, so ask for patched ones here. -->
+  <!-- Open.IdentityServer 3.1.6 brings in Microsoft.IdentityModel 8.23.0, which needs a vulnerable Microsoft.Bcl.Cryptography. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.26.0" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
   </ItemGroup>
+
 </Project>

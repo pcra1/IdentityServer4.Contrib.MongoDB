@@ -3,9 +3,9 @@
 
 
 using System;
-using static IdentityServer4.IdentityServerConstants;
+using static Open.IdentityServer.IdentityServerConstants;
 
-namespace IdentityServer4.MongoDB.Entities
+namespace Open.IdentityServer.MongoDB.Entities
 {
     public abstract class Secret
     {

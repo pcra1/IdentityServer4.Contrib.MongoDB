@@ -3,7 +3,7 @@
 
 using System;
 
-namespace IdentityServer4.MongoDB.Entities
+namespace Open.IdentityServer.MongoDB.Entities
 {
     public class PersistedGrant
     {
