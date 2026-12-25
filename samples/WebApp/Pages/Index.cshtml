@@ -7,3 +7,12 @@
 }
 <p>Signs you in with the identity server, then calls an API and refreshes its access token on your behalf.</p>
 <a class="button primary" asp-page="/Session">@(User.Identity?.IsAuthenticated == true ? "View session" : "Sign in")</a>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <section class="card legacy">
+        <h2>Legacy: hybrid flow</h2>
+        <p>For existing apps that already use it. New apps should use the button above, which uses the authorization code flow with PKCE.</p>
+        <a class="button" asp-page="/LegacyHybrid">Sign in with the hybrid flow</a>
+    </section>
+}

@@ -7,6 +7,7 @@ An identity server that keeps its clients, resources and grants in MongoDB with 
 | [`IdentityServer`](IdentityServer) | <https://localhost:5001> | Login, consent, logout and grants pages |
 | [`WebApp`](WebApp) | <https://localhost:5002> | C# web app: signs in, calls the API, refreshes its token |
 | [`Api`](Api) | <https://localhost:5003> | Accepts access tokens from the identity server |
+| [`ExternalProvider`](ExternalProvider) | <https://localhost:5004> | Stands in for a provider such as Google, for the external login example |
 | [`BrowserApp`](BrowserApp) | <http://localhost:5173> | React app: does the same from the browser |
 
 ## Run it
@@ -31,10 +32,11 @@ You need the [.NET SDK](https://dotnet.microsoft.com/download) 10 or later with 
    dotnet run --project IdentityServer
    dotnet run --project Api
    dotnet run --project WebApp
+   dotnet run --project ExternalProvider
    cd BrowserApp && npm ci && npm run dev
    ```
 
-4. Open <https://localhost:5002> or <http://localhost:5173>, and sign in as `alice` / `alice` or `bob` / `bob`.
+4. Open <https://localhost:5002> or <http://localhost:5173>, and sign in as `alice` / `alice` or `bob` / `bob`, or choose **Example provider**.
 
 ## See what is in MongoDB
 
@@ -61,9 +63,32 @@ After you sign in, `PersistedGrants` holds a `refresh_token` for each app. Now r
 - **Return URLs:** the [login page](IdentityServer/Pages/Account/Login.cshtml.cs) checks them with `Url.IsLocalUrl` before every redirect. Do the same in your own pages, because login pages based on the IdentityServer4 quickstart can have the open redirect described in CVE-2024-39694.
 - **CORS:** the identity server allows the origins in each client's `AllowedCorsOrigins`. The API has its own list in [`Api/appsettings.json`](Api/appsettings.json).
 
+## Which flow to use
+
+| Your app | Use | Example |
+| --- | --- | --- |
+| Web app with a server | Authorization code with PKCE, and a client secret | `web-app` |
+| Browser or mobile app | Authorization code with PKCE, without a secret | `browser-app` |
+| Something the standard grant types don't cover, such as swapping a token | A custom grant type | `report-job` |
+| Existing web app that already uses the hybrid flow | Hybrid, until you can move it to authorization code with PKCE | `web-app-hybrid` |
+| Existing browser app that can't be changed yet | Implicit, until you can move it to authorization code with PKCE | `browser-app-implicit` |
+
+Don't use the last two for new apps. The current OAuth security guidance, [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.2), advises against the implicit flow because it puts access tokens in the URL.
+
+- **Custom grant type:** sign in to the web app and choose **Exchange token**. [`TokenExchangeGrantValidator.cs`](IdentityServer/Grants/TokenExchangeGrantValidator.cs) swaps the user's access token for a five-minute one that belongs to another client. It is a small version of [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693.html).
+- **Hybrid flow:** choose **Sign in with the hybrid flow** on the web app's home page. The client is in [`LegacyClients.cs`](IdentityServer/Configuration/LegacyClients.cs), and the second registration is in [`WebApp/Program.cs`](WebApp/Program.cs).
+- **Implicit flow:** open <http://localhost:5173/legacy-implicit.html>. Its code is on its own in [`BrowserApp/src/legacy`](BrowserApp/src/legacy). This client's consent can be remembered, so it also adds a `user_consent` to `PersistedGrants`.
+
+## External logins
+
+**Example provider** on the login page sends you to a second identity provider that runs on your machine, so you don't have to register an app with anyone. To use a real one, replace the `AddOpenIdConnect` call in [`IdentityServer/Program.cs`](IdentityServer/Program.cs), for example with `AddGoogle`. Any scheme with a display name gets a button. The pages in [`ExternalLogin`](IdentityServer/Pages/ExternalLogin) handle the round trip.
+
+New external users are only kept in memory. Save them in your user store in a real app.
+
 ## Before you use it in production
 
 - Replace the test users in `SampleUsers.cs` with a real user store. This package doesn't store users.
+- Remove the example provider, and the clients that you don't need, such as the legacy ones.
 - Replace `AddDeveloperSigningCredential` with a signing key that you manage.
 - Replace the web app's client secret, and keep it out of source control. The identity server uses the hash in the `Clients` collection, so changing only `SampleConfiguration.cs` leaves the old secret working.
 - Connect to MongoDB with TLS, by adding `tls=true` to the connection string or using a `mongodb+srv://` address.
@@ -71,7 +96,7 @@ After you sign in, `PersistedGrants` holds a `refresh_token` for each app. Now r
 
 ## Test it
 
-The tests in [`e2e`](e2e) start all four apps and drive them in Chromium. Stop the apps first, and leave MongoDB running. They use a separate database, `IdentityServerSampleE2E`.
+The tests in [`e2e`](e2e) start all the apps and drive them in Chromium. Stop the apps first, and leave MongoDB running. They use a separate database, `IdentityServerSampleE2E`.
 
 ```bash
 cd e2e

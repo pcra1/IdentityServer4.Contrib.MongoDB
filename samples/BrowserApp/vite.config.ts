@@ -10,6 +10,11 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  build: {
+    rolldownOptions: {
+      input: ['index.html', 'legacy-implicit.html'],
+    },
+  },
   server: {
     // The identity server only accepts this origin, so fail instead of picking another port.
     port: 5173,

@@ -40,6 +40,22 @@
 </section>
 
 <section class="card">
+    <h2>Custom grant type</h2>
+    <p>Swaps your access token for a five-minute one that a background job can use to act for you.</p>
+    @if (Model.ReportJobCaller is not null)
+    {
+        <p role="status">The API sees user <strong>@Model.ReportJobCaller.SubjectId</strong> through the client <strong>@Model.ReportJobCaller.ClientId</strong>.</p>
+    }
+    else if (Model.ExchangeFailed)
+    {
+        <p class="error" role="alert">The token exchange failed. Try refreshing your access token.</p>
+    }
+    <form method="post">
+        <button asp-page-handler="Exchange">Exchange token</button>
+    </form>
+</section>
+
+<section class="card">
     <h2>Your claims</h2>
     <dl>
         @foreach (Claim claim in User.Claims)

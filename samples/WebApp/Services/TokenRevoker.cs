@@ -13,13 +13,14 @@ public sealed class TokenRevoker(
 {
     public async Task RevokeAsync(CancellationToken cancellationToken)
     {
-        string? refreshToken = await httpContextAccessor.HttpContext!.GetTokenAsync("refresh_token");
+        AuthenticateResult session = await httpContextAccessor.HttpContext!.AuthenticateAsync();
+        string? refreshToken = session.Properties?.GetTokenValue("refresh_token");
         if (refreshToken is null)
         {
             return;
         }
 
-        OpenIdConnectOptions options = optionsMonitor.Get(OpenIdConnectDefaults.AuthenticationScheme);
+        OpenIdConnectOptions options = optionsMonitor.Get(OidcSchemes.GetScheme(session.Properties));
         using FormUrlEncodedContent form = new(new Dictionary<string, string>
         {
             ["token"] = refreshToken,

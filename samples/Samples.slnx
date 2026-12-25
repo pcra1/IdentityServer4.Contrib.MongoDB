@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Api/Api.csproj" />
+  <Project Path="ExternalProvider/ExternalProvider.csproj" />
   <Project Path="IdentityServer/IdentityServer.csproj" />
   <Project Path="WebApp/WebApp.csproj" />
 </Solution>

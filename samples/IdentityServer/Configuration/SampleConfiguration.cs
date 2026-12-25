@@ -26,7 +26,10 @@ public static class SampleConfiguration
         new ApiResource("sample-api", "Sample API") { Scopes = { ApiScopeName } },
     ];
 
-    public static IReadOnlyList<Client> Clients { get; } =
+    public static IReadOnlyList<Client> Clients =>
+        [.. RecommendedClients, .. TokenExchangeClients.All, .. LegacyClients.All];
+
+    private static IReadOnlyList<Client> RecommendedClients { get; } =
     [
         new Client
         {
