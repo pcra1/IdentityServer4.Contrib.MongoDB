@@ -6,8 +6,8 @@ var configuration   = Argument<string>("configuration", "Release");
 ///////////////////////////////////////////////////////////////////////////////
 var isAppVeyor          = AppVeyor.IsRunningOnAppVeyor;
 
-var solution            = File("./IdentityServer4.MongoDB.sln");
-var libIS4MongoPath     = Directory("./src/IdentityServer4.MongoDB");
+var solution            = File("./Open.IdentityServer.MongoDB.sln");
+var libPath     = Directory("./src/Open.IdentityServer.MongoDB");
 var buildArtifacts      = Directory("./artifacts/packages");
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -70,7 +70,7 @@ Task("Pack")
         settings.VersionSuffix = "build" + AppVeyor.Environment.Build.Number.ToString().PadLeft(5,'0');
     }
 
-    DotNetPack(libIS4MongoPath, settings);
+    DotNetPack(libPath, settings);
 });
 
 ///////////////////////////////////////////////////////////////////////////////

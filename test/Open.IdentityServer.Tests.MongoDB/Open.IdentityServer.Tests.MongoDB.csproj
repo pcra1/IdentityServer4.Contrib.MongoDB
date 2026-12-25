@@ -15,7 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\src\IdentityServer4.MongoDB\IdentityServer4.MongoDB.csproj" />
+      <ProjectReference Include="..\..\src\Open.IdentityServer.MongoDB\Open.IdentityServer.MongoDB.csproj" />
     </ItemGroup>
 
 </Project>
