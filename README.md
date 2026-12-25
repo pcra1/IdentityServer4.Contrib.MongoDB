@@ -1,8 +1,147 @@
 # Open.IdentityServer.Contrib.MongoDB
 
-[![Build status](https://ci.appveyor.com/api/projects/status/v3sy5bjmlfdycjqg?svg=true)](https://ci.appveyor.com/project/diogodamiani/identityserver4-mongodb)
-[![NuGet](https://img.shields.io/badge/NuGet-4.0.0-blue.svg)](https://www.nuget.org/packages/IdentityServer4.Contrib.MongoDB/)
+MongoDB persistence layer for [Open.IdentityServer](https://github.com/RockSolidKnowledge/Open.IdentityServer), the maintained open-source successor to IdentityServer4.
 
-MongoDB persistence layer for [Open.IdentityServer](https://github.com/RockSolidKnowledge/Open.IdentityServer), based on the Official [EntityFramework](https://github.com/IdentityServer/IdentityServer4.EntityFramework) persistence layer.
+It stores:
 
-Upgrading from an IdentityServer4 version of this package? See [UPDATE.md](UPDATE.md).
+- **Configuration data:** clients, identity resources, API resources and API scopes. Allowed CORS origins are read from the clients.
+- **Operational data:** persisted grants, such as authorization codes, refresh tokens, reference tokens and user consents. Expired grants can be cleaned up in the background.
+
+Device codes and pushed authorization requests are not stored in MongoDB. Open.IdentityServer keeps them in memory unless you register your own `IDeviceFlowStore` and `IPushedAuthorizationRequestStore`, which you need to do if you run several instances.
+
+> **Upgrading from `IdentityServer4.Contrib.MongoDB`?** Package names, namespaces and some defaults have changed. Follow [UPDATE.md](UPDATE.md). Your existing MongoDB data still loads.
+
+## Requirements
+
+- .NET 10
+- MongoDB server 4.4 or later
+
+## Installation
+
+The package is not on NuGet yet. Until it is, build it from source with the .NET 10 SDK:
+
+```bash
+git clone https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB.git
+cd Open.IdentityServer.Contrib.MongoDB
+dotnet pack src/Open.IdentityServer.MongoDB -c Release -o artifacts/packages
+```
+
+Then, in your own project's folder, add the package from the `artifacts/packages` folder:
+
+```bash
+dotnet nuget add source /path/to/Open.IdentityServer.Contrib.MongoDB/artifacts/packages --name local-identityserver
+dotnet add package Open.IdentityServer.Contrib.MongoDB --prerelease
+```
+
+## Usage
+
+Add the connection settings to `appsettings.json`:
+
+```json
+{
+  "MongoDB": {
+    "ConnectionString": "mongodb://localhost:27017",
+    "Database": "IdentityServer"
+  }
+}
+```
+
+Register the stores in `Program.cs`:
+
+```csharp
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+IConfigurationSection mongoDb = builder.Configuration.GetSection("MongoDB");
+
+builder.Services.AddIdentityServer()
+    .AddConfigurationStore(mongoDb)
+    .AddOperationalStore(mongoDb, cleanup =>
+    {
+        cleanup.Enable = true;     // off by default
+        cleanup.Interval = 3600;   // seconds, 60 by default
+    })
+    .AddDeveloperSigningCredential(); // for development only
+
+WebApplication app = builder.Build();
+
+app.UseIdentityServer();
+app.Run();
+```
+
+Both methods also accept an `Action<MongoDBConfiguration>` if you prefer to configure the connection in code.
+
+### Connecting with TLS
+
+TLS is only used when `SslSettings` is set. A `tls=true` option in the connection string, or a `mongodb+srv://` address, is not enough on its own:
+
+```csharp
+builder.Services.AddIdentityServer()
+    .AddConfigurationStore(options =>
+    {
+        options.ConnectionString = connectionString;
+        options.Database = "IdentityServer";
+        options.SslSettings = new MongoDB.Driver.SslSettings();
+    });
+```
+
+Set it for `AddOperationalStore` in the same way.
+
+### Adding clients and resources
+
+Use `IConfigurationDbContext` with the `ToEntity()` extension methods, for example before `app.Run()`:
+
+```csharp
+using System.Linq;
+using Open.IdentityServer.Models;
+using Open.IdentityServer.MongoDB.Interfaces;
+using Open.IdentityServer.MongoDB.Mappers;
+
+using (IServiceScope scope = app.Services.CreateScope())
+{
+    IConfigurationDbContext context = scope.ServiceProvider.GetRequiredService<IConfigurationDbContext>();
+
+    if (!context.Clients.Any())
+    {
+        ApiScope apiScope = new ApiScope("api1", "My API");
+        Client client = new Client
+        {
+            ClientId = "client",
+            ClientSecrets = { new Secret("secret".Sha256()) },
+            AllowedGrantTypes = GrantTypes.ClientCredentials,
+            AllowedScopes = { "api1" }
+        };
+
+        await context.AddApiScope(apiScope.ToEntity());
+        await context.AddClient(client.ToEntity());
+    }
+}
+```
+
+## Running the sample
+
+[`src/Host`](src/Host) is a sample identity server with a login page. It needs MongoDB on `localhost:27017`, and adds sample clients, resources and scopes on first start. You can sign in with the test users in [`TestUsers.cs`](src/Host/Quickstart/TestUsers.cs).
+
+```bash
+docker run -d -p 27017:27017 mongo:8.0
+dotnet run --project src/Host
+```
+
+Then open <http://localhost:5000>.
+
+## Building
+
+```bash
+./build.sh      # Linux and macOS
+./build.ps1     # Windows
+```
+
+This builds the solution, runs the tests and writes the package to `artifacts/packages`.
+
+## License
+
+[Apache 2.0](LICENSE)
+
+This project is based on [IdentityServer4.Contrib.MongoDB](https://github.com/diogodamiani/IdentityServer4.Contrib.MongoDB) by Diogo Damiani, which follows the official IdentityServer4 [EntityFramework](https://github.com/IdentityServer/IdentityServer4.EntityFramework) persistence layer.
