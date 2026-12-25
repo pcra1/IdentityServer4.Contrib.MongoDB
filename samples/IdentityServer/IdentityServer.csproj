@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UseLocalPackage)' != 'true'">
+    <PackageReference Include="Open.IdentityServer.Contrib.MongoDB" Version="5.0.0-rc.1" />
+  </ItemGroup>
+
+  <!-- For working on the package itself: build with -p:UseLocalPackage=true. Remove this if you copy the sample. -->
+  <ItemGroup Condition="'$(UseLocalPackage)' == 'true'">
+    <ProjectReference Include="..\..\src\Open.IdentityServer.MongoDB\Open.IdentityServer.MongoDB.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,75 @@
+name: Samples
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: samples/BrowserApp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm test
+
+  end-to-end:
+    name: end-to-end (${{ matrix.local-package && 'package source' || 'NuGet package' }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        local-package: [true, false]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x # runtime for the samples
+          global-json-file: global.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - run: docker compose up -d
+        working-directory: samples
+
+      # Exits with an error on Linux even when the certificate is trusted through SSL_CERT_DIR.
+      - name: Trust the development certificate
+        run: |
+          dotnet dev-certs https --trust || true
+          echo "SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/usr/lib/ssl/certs" >> "$GITHUB_ENV"
+
+      - run: dotnet build samples/Samples.slnx -p:UseLocalPackage=${{ matrix.local-package }}
+
+      - run: npm ci
+        working-directory: samples/BrowserApp
+
+      - run: npm ci
+        working-directory: samples/e2e
+
+      - run: npx playwright install --with-deps chromium
+        working-directory: samples/e2e
+
+      - run: npm run type-check
+        working-directory: samples/e2e
+
+      - run: npm test
+        working-directory: samples/e2e
+        env:
+          USE_LOCAL_PACKAGE: ${{ matrix.local-package }}

@@ -1,0 +1,10 @@
+@page
+@{ ViewData["Title"] = "Identity server is running"; }
+
+<p>Clients, resources and grants are stored in MongoDB.</p>
+<ul>
+    <li><a href="https://localhost:5002">C# web app</a></li>
+    <li><a href="http://localhost:5173">React browser app</a></li>
+    <li><a asp-page="/Grants/Index">Your grants</a></li>
+    <li><a href="~/.well-known/openid-configuration">Discovery document</a></li>
+</ul>

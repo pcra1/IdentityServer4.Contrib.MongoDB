@@ -1,0 +1,19 @@
+@page
+@model IdentityServer.Pages.Account.LogoutModel
+@{ ViewData["Title"] = Model.SignOutIframeUrl is null ? "Sign out" : "You are signed out"; }
+
+@if (Model.SignOutIframeUrl is null)
+{
+    <form method="post" class="card">
+        <input type="hidden" asp-for="LogoutId" />
+        <p>Do you want to sign out of the identity server?</p>
+        <button class="primary">Sign out</button>
+    </form>
+}
+else
+{
+    <p>Signing you out of your other apps.</p>
+    <a id="continue" class="button primary" href="@Model.RedirectUri">Continue</a>
+    <iframe id="sign-out" src="@Model.SignOutIframeUrl" title="Signs you out of your other apps" hidden></iframe>
+    <script src="~/signed-out.js"></script>
+}

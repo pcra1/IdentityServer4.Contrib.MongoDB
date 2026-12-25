@@ -1,0 +1,29 @@
+@page
+@using Open.IdentityServer.Models
+@model IdentityServer.Pages.Grants.IndexModel
+@{ ViewData["Title"] = "Your grants"; }
+
+<p>These apps have a consent or a token stored in the <code>PersistedGrants</code> collection. Revoking an app deletes its documents.</p>
+
+@if (Model.Grants.Count == 0)
+{
+    <p class="card muted">You haven't given any app access.</p>
+}
+@foreach (Grant grant in Model.Grants)
+{
+    <form method="post" asp-page-handler="Revoke" class="card">
+        <h2>@grant.ClientId</h2>
+        <dl>
+            <dt>Scopes</dt>
+            <dd>@string.Join(", ", grant.Scopes)</dd>
+            <dt>Created</dt>
+            <dd>@grant.CreationTime.ToString("u")</dd>
+            <dt>Expires</dt>
+            <dd>@(grant.Expiration?.ToString("u") ?? "Never")</dd>
+        </dl>
+        <input type="hidden" name="clientId" value="@grant.ClientId" />
+        <div class="actions">
+            <button>Revoke access</button>
+        </div>
+    </form>
+}

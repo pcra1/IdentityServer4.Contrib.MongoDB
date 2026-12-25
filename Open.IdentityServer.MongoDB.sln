@@ -10,8 +10,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		global.json = global.json
 	EndProjectSection
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Host", "src\Host\Host.csproj", "{00F607AE-4853-42A1-B536-F3B7759E1987}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Open.IdentityServer.MongoDB", "src\Open.IdentityServer.MongoDB\Open.IdentityServer.MongoDB.csproj", "{A3A275B3-6017-4C98-B1E3-451EE07EF4F4}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{CFAC3A63-E145-473E-9AA0-99EA17EC757D}"
@@ -24,10 +22,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{00F607AE-4853-42A1-B536-F3B7759E1987}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{00F607AE-4853-42A1-B536-F3B7759E1987}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{00F607AE-4853-42A1-B536-F3B7759E1987}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{00F607AE-4853-42A1-B536-F3B7759E1987}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A3A275B3-6017-4C98-B1E3-451EE07EF4F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A3A275B3-6017-4C98-B1E3-451EE07EF4F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A3A275B3-6017-4C98-B1E3-451EE07EF4F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -41,7 +35,6 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{00F607AE-4853-42A1-B536-F3B7759E1987} = {1E3859B1-7876-4B22-B7B6-1049D0344E52}
 		{A3A275B3-6017-4C98-B1E3-451EE07EF4F4} = {1E3859B1-7876-4B22-B7B6-1049D0344E52}
 		{277D3533-13CC-462E-9BA0-74BAF2658D07} = {CFAC3A63-E145-473E-9AA0-99EA17EC757D}
 	EndGlobalSection

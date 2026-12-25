@@ -1,0 +1,26 @@
+@page
+@model IdentityServer.Pages.Account.LoginModel
+@{ ViewData["Title"] = "Sign in"; }
+
+@if (Model.ClientName is not null)
+{
+    <p>Sign in to continue to <strong>@Model.ClientName</strong>.</p>
+}
+<p class="muted">Use <code>alice</code> / <code>alice</code> or <code>bob</code> / <code>bob</code>.</p>
+
+<form method="post" class="card">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div asp-validation-summary="All" class="error"></div>
+    <div class="field">
+        <label asp-for="Input.Username">Username</label>
+        <input asp-for="Input.Username" autocomplete="username" autofocus />
+    </div>
+    <div class="field">
+        <label asp-for="Input.Password">Password</label>
+        <input asp-for="Input.Password" type="password" autocomplete="current-password" />
+    </div>
+    <div class="actions">
+        <button class="primary">Sign in</button>
+        <button asp-page-handler="Cancel" formnovalidate>Cancel</button>
+    </div>
+</form>
