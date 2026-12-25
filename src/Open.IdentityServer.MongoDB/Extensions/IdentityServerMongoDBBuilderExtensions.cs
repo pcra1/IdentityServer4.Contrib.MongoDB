@@ -12,10 +12,12 @@ using Open.IdentityServer.MongoDB.Services;
 using Open.IdentityServer.MongoDB.Stores;
 using Open.IdentityServer.Services;
 using Open.IdentityServer.Stores;
+using Open.IdentityServer.Validation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using MongoDB.Bson.Serialization;
 using System;
+using System.Linq;
 
 namespace Microsoft.Extensions.DependencyInjection
 {
@@ -80,6 +82,7 @@ namespace Microsoft.Extensions.DependencyInjection
             builder.Services.AddScoped<IPersistedGrantDbContext, PersistedGrantDbContext>();
 
             builder.Services.AddTransient<IPersistedGrantStore, PersistedGrantStore>();
+            builder.Services.AddSingleUseGrants();
 
             var tco = new TokenCleanupOptions();
             tokenCleanUpOptions?.Invoke(tco);
@@ -88,6 +91,46 @@ namespace Microsoft.Extensions.DependencyInjection
             builder.Services.AddSingleton<IHostedService, TokenCleanupService>();
 
             return builder;
+        }
+
+        private static void AddSingleUseGrants(this IServiceCollection services)
+        {
+            ServiceDescriptor codeStore = services.LastOrDefault(x => x.ServiceType == typeof(IAuthorizationCodeStore));
+
+            // Leave an application's own store in place.
+            if (codeStore?.ImplementationType == typeof(DefaultAuthorizationCodeStore))
+            {
+                services.Remove(codeStore);
+                services.AddTransient<IAuthorizationCodeStore>(CreateAuthorizationCodeStore);
+            }
+
+            ServiceDescriptor validator = services.LastOrDefault(x => x.ServiceType == typeof(ITokenRequestValidator));
+
+            if (validator != null)
+            {
+                services.Remove(validator);
+                services.AddTransient<ITokenRequestValidator>(provider =>
+                    ActivatorUtilities.CreateInstance<SingleUseTokenRequestValidator>(provider, CreateValidator(provider, validator)));
+            }
+        }
+
+        private static DefaultAuthorizationCodeStore CreateAuthorizationCodeStore(IServiceProvider provider)
+        {
+            IPersistedGrantStore grants = provider.GetRequiredService<IPersistedGrantStore>();
+
+            if (grants is PersistedGrantStore mongoGrants)
+            {
+                grants = new AuthorizationCodeGrantStore(mongoGrants);
+            }
+
+            return ActivatorUtilities.CreateInstance<DefaultAuthorizationCodeStore>(provider, grants);
+        }
+
+        private static ITokenRequestValidator CreateValidator(IServiceProvider provider, ServiceDescriptor descriptor)
+        {
+            return (ITokenRequestValidator)(descriptor.ImplementationInstance
+                ?? descriptor.ImplementationFactory?.Invoke(provider)
+                ?? ActivatorUtilities.CreateInstance(provider, descriptor.ImplementationType));
         }
 
         private static void ConfigureIgnoreExtraElementsConfigurationStore()

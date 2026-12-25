@@ -17,11 +17,18 @@ namespace Open.IdentityServer.MongoDB.DbContexts
     public class PersistedGrantDbContext : MongoDBContextBase, IPersistedGrantDbContext
     {
         private readonly IMongoCollection<PersistedGrant> _persistedGrants;
+        private readonly IMongoCollection<PersistedGrant> _acknowledgedGrants;
 
         public PersistedGrantDbContext(IOptions<MongoDBConfiguration> settings)
             : base(settings)
         {
             _persistedGrants = Database.GetCollection<PersistedGrant>(Constants.TableNames.PersistedGrant);
+
+            // Without acknowledgement (w=0), MongoDB doesn't report whether a write matched a grant.
+            _acknowledgedGrants = _persistedGrants.Settings.WriteConcern.IsAcknowledged
+                ? _persistedGrants
+                : _persistedGrants.WithWriteConcern(WriteConcern.Acknowledged);
+
             CreateIndexes();
         }
 
@@ -69,6 +76,18 @@ namespace Open.IdentityServer.MongoDB.DbContexts
         public Task InsertOrUpdate(Expression<Func<PersistedGrant, bool>> filter, PersistedGrant entity)
         {
             return _persistedGrants.ReplaceOneAsync(filter, entity, new ReplaceOptions() {IsUpsert = true});
+        }
+
+        public async Task<bool> TryRemove(Expression<Func<PersistedGrant, bool>> filter)
+        {
+            DeleteResult result = await _acknowledgedGrants.DeleteManyAsync(filter);
+            return result.DeletedCount > 0;
+        }
+
+        public async Task<bool> TryReplace(Expression<Func<PersistedGrant, bool>> filter, PersistedGrant entity)
+        {
+            ReplaceOneResult result = await _acknowledgedGrants.ReplaceOneAsync(filter, entity);
+            return result.MatchedCount > 0;
         }
     }
 }

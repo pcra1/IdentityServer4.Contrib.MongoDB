@@ -26,8 +26,18 @@ namespace Open.IdentityServer.MongoDB.Stores
             _logger = logger;
         }
 
+        /// <summary>
+        /// Saves or updates a grant. A grant with a consumed time is only stored if it exists and is not consumed yet.
+        /// </summary>
+        /// <exception cref="GrantAlreadyUsedException">The grant was consumed or removed in the meantime.</exception>
         public async Task StoreAsync(PersistedGrant token)
         {
+            if (token.ConsumedTime.HasValue)
+            {
+                await ConsumeAsync(token);
+                return;
+            }
+
             try
             {
                 _logger.LogDebug("Try to save or update {persistedGrantKey} in database", token.Key);
@@ -39,6 +49,25 @@ namespace Open.IdentityServer.MongoDB.Stores
                 _logger.LogError(0, ex, "Exception storing persisted grant");
                 throw;
             }
+        }
+
+        private async Task ConsumeAsync(PersistedGrant token)
+        {
+            bool consumed;
+
+            try
+            {
+                consumed = await _context.TryReplace(t => t.Key == token.Key && t.ConsumedTime == null, token.ToEntity());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(0, ex, "Exception consuming persisted grant");
+                throw;
+            }
+
+            if (!consumed) throw new GrantAlreadyUsedException();
+
+            _logger.LogDebug("{persistedGrantKey} consumed in database", token.Key);
         }
 
         public Task<PersistedGrant> GetAsync(string key)
@@ -64,13 +93,18 @@ namespace Open.IdentityServer.MongoDB.Stores
             return Task.FromResult(model);
         }
 
-        public async Task RemoveAsync(string key)
+        public Task RemoveAsync(string key)
+        {
+            return TryRemoveAsync(key);
+        }
+
+        internal async Task<bool> TryRemoveAsync(string key)
         {
             _logger.LogDebug("removing {persistedGrantKey} persisted grant from database", key);
 
             try
             {
-                await _context.Remove(x => x.Key == key);
+                return await _context.TryRemove(x => x.Key == key);
             }
             catch (Exception ex)
             {

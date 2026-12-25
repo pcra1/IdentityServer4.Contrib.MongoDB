@@ -70,6 +70,14 @@ namespace Open.IdentityServer.Tests.MongoDB.Stores
 
             public Task InsertOrUpdate(Expression<Func<PersistedGrant, bool>> filter, PersistedGrant entity) => throw new NotSupportedException();
 
+            public async Task<bool> TryRemove(Expression<Func<PersistedGrant, bool>> filter)
+            {
+                await _deletion;
+                return true;
+            }
+
+            public Task<bool> TryReplace(Expression<Func<PersistedGrant, bool>> filter, PersistedGrant entity) => throw new NotSupportedException();
+
             public void Dispose()
             {
             }
