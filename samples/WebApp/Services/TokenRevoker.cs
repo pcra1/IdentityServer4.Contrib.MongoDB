@@ -11,6 +11,8 @@ public sealed class TokenRevoker(
     IOptionsMonitor<OpenIdConnectOptions> optionsMonitor,
     ILogger<TokenRevoker> logger)
 {
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+
     public async Task RevokeAsync(CancellationToken cancellationToken)
     {
         AuthenticateResult session = await httpContextAccessor.HttpContext!.AuthenticateAsync();
@@ -29,17 +31,20 @@ public sealed class TokenRevoker(
             ["client_secret"] = options.ClientSecret!,
         });
 
+        using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(Timeout);
+
         try
         {
             OpenIdConnectConfiguration configuration =
-                await options.ConfigurationManager!.GetConfigurationAsync(cancellationToken);
+                await options.ConfigurationManager!.GetConfigurationAsync(timeout.Token);
             using HttpResponseMessage response =
-                await options.Backchannel.PostAsync(configuration.RevocationEndpoint, form, cancellationToken);
+                await options.Backchannel.PostAsync(configuration.RevocationEndpoint, form, timeout.Token);
             response.EnsureSuccessStatusCode();
         }
-        catch (HttpRequestException exception)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
-            // Don't keep the user signed in because of this.
+            // Don't keep the user signed in because the identity server is slow or unreachable.
             logger.LogWarning(exception, "The refresh token was not revoked");
         }
     }

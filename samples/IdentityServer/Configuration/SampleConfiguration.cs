@@ -46,7 +46,8 @@ public static class SampleConfiguration
             RedirectUris = { "https://localhost:5002/signin-oidc" },
             PostLogoutRedirectUris = { "https://localhost:5002/signout-callback-oidc" },
 
-            // Signs the user out of this app when they sign out of another one.
+            // Signs the user out of this app when they sign out of another one. The browser only sends the app's
+            // cookie because everything is on localhost. Use BackChannelLogoutUri for an app on another domain.
             FrontChannelLogoutUri = "https://localhost:5002/signout-oidc",
 
             AllowedScopes = { "openid", "profile", "email", ApiScopeName },

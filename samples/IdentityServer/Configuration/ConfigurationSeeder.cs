@@ -15,7 +15,8 @@ public sealed class ConfigurationSeeder(IConfigurationDbContext context, ILogger
     {
         if (context.Clients.Any() || context.IdentityResources.Any() || context.ApiResources.Any() || context.ApiScopes.Any())
         {
-            logger.LogInformation("MongoDB already has clients or resources, so none were added");
+            logger.LogInformation(
+                "MongoDB already has clients or resources, so none were added. Drop the database to start again");
             return;
         }
 
