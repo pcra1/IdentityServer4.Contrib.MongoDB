@@ -61,7 +61,18 @@ namespace Open.IdentityServer.Tests.MongoDB.Mappers
                 Properties = { { "key", "value" } },
                 UserSsoLifetime = 7,
                 UserCodeType = "code",
-                DeviceCodeLifetime = 8
+                DeviceCodeLifetime = 8,
+                RequireRequestObject = true,
+                AllowedIdentityTokenSigningAlgorithms = { "PS256" },
+                CoordinateLifetimeWithUserSession = true,
+                RequirePushedAuthorization = true,
+                PushedAuthorizationLifetime = 9,
+                RequireDPoP = true,
+                DPoPValidationMode = 1,
+                DPoPClockSkew = TimeSpan.FromMinutes(10),
+                CibaLifetime = 11,
+                PollingInterval = 12,
+                InitiateLoginUri = "https://initiate"
             };
 
             Models.Client result = original.ToEntity().ToModel();

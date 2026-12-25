@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 using Open.IdentityServer.Models;
+using System;
 using System.Collections.Generic;
 
 using static Open.IdentityServer.IdentityServerConstants;
@@ -56,5 +57,16 @@ namespace Open.IdentityServer.MongoDB.Entities
         public int? UserSsoLifetime { get; set; }
         public string UserCodeType { get; set; }
         public int DeviceCodeLifetime { get; set; }
+        public bool RequireRequestObject { get; set; }
+        public List<string> AllowedIdentityTokenSigningAlgorithms { get; set; }
+        public bool? CoordinateLifetimeWithUserSession { get; set; }
+        public bool RequirePushedAuthorization { get; set; }
+        public int? PushedAuthorizationLifetime { get; set; }
+        public bool RequireDPoP { get; set; }
+        public int DPoPValidationMode { get; set; }
+        public TimeSpan DPoPClockSkew { get; set; } = TimeSpan.FromMinutes(5);
+        public int? CibaLifetime { get; set; }
+        public int? PollingInterval { get; set; }
+        public string InitiateLoginUri { get; set; }
     }
 }

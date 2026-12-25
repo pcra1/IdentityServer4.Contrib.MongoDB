@@ -63,7 +63,18 @@ namespace Open.IdentityServer.MongoDB.Mappers
                 Properties = client.Properties.OrEmpty().ToDictionary(x => x.Key, x => x.Value),
                 UserSsoLifetime = client.UserSsoLifetime,
                 UserCodeType = client.UserCodeType,
-                DeviceCodeLifetime = client.DeviceCodeLifetime
+                DeviceCodeLifetime = client.DeviceCodeLifetime,
+                AllowedIdentityTokenSigningAlgorithms = client.AllowedIdentityTokenSigningAlgorithms.OrEmpty().ToList(),
+                RequireRequestObject = client.RequireRequestObject,
+                CoordinateLifetimeWithUserSession = client.CoordinateLifetimeWithUserSession,
+                RequirePushedAuthorization = client.RequirePushedAuthorization,
+                PushedAuthorizationLifetime = client.PushedAuthorizationLifetime,
+                RequireDPoP = client.RequireDPoP,
+                DPoPValidationMode = client.DPoPValidationMode,
+                DPoPClockSkew = client.DPoPClockSkew,
+                CibaLifetime = client.CibaLifetime,
+                PollingInterval = client.PollingInterval,
+                InitiateLoginUri = client.InitiateLoginUri
             };
         }
 
@@ -119,7 +130,18 @@ namespace Open.IdentityServer.MongoDB.Mappers
                 Properties = client.Properties.OrEmpty().Select(x => new ClientProperty { Key = x.Key, Value = x.Value }).ToList(),
                 UserSsoLifetime = client.UserSsoLifetime,
                 UserCodeType = client.UserCodeType,
-                DeviceCodeLifetime = client.DeviceCodeLifetime
+                DeviceCodeLifetime = client.DeviceCodeLifetime,
+                AllowedIdentityTokenSigningAlgorithms = client.AllowedIdentityTokenSigningAlgorithms.OrEmpty().ToList(),
+                RequireRequestObject = client.RequireRequestObject,
+                CoordinateLifetimeWithUserSession = client.CoordinateLifetimeWithUserSession,
+                RequirePushedAuthorization = client.RequirePushedAuthorization,
+                PushedAuthorizationLifetime = client.PushedAuthorizationLifetime,
+                RequireDPoP = client.RequireDPoP,
+                DPoPValidationMode = client.DPoPValidationMode,
+                DPoPClockSkew = client.DPoPClockSkew,
+                CibaLifetime = client.CibaLifetime,
+                PollingInterval = client.PollingInterval,
+                InitiateLoginUri = client.InitiateLoginUri
             };
         }
     }
