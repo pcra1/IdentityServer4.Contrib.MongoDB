@@ -64,24 +64,36 @@ namespace Open.IdentityServer.MongoDB.Stores
             return Task.FromResult(model);
         }
 
-        public Task RemoveAsync(string key)
+        public async Task RemoveAsync(string key)
         {
             _logger.LogDebug("removing {persistedGrantKey} persisted grant from database", key);
 
-            _context.Remove(x => x.Key == key);
-            
-            return Task.FromResult(0);
+            try
+            {
+                await _context.Remove(x => x.Key == key);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(0, ex, "Exception removing persisted grant");
+                throw;
+            }
         }
 
-        public Task RemoveAllAsync(PersistedGrantFilter filter)
+        public async Task RemoveAllAsync(PersistedGrantFilter filter)
         {
             Validate(filter);
             
             _logger.LogDebug($"removing persisted grants from database for filter: {filter}");
 
-            _context.Remove(ToExpression(filter));
-
-            return Task.FromResult(0);
+            try
+            {
+                await _context.Remove(ToExpression(filter));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(0, ex, "Exception removing persisted grants");
+                throw;
+            }
         }
 
         private static Expression<Func<Entities.PersistedGrant, bool>> ToExpression(PersistedGrantFilter filter)
