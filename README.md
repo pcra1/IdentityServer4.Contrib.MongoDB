@@ -75,7 +75,7 @@ Both methods also accept an `Action<MongoDBConfiguration>` if you prefer to conf
 
 ### Connecting with TLS
 
-TLS is only used when `SslSettings` is set. A `tls=true` option in the connection string, or a `mongodb+srv://` address, is not enough on its own:
+TLS follows the connection string: it is used with a `tls=true` option or a `mongodb+srv://` address. Set `SslSettings` to customise the TLS connection, which also turns TLS on:
 
 ```csharp
 builder.Services.AddIdentityServer()
