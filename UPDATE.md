@@ -19,6 +19,7 @@ The Open.IdentityServer [migration guide](https://docs.identityserver.com/openid
 
 ### Behaviour to check
 
+- **TLS now follows the connection string.** Earlier versions ignored `tls=true` and `mongodb+srv://`, and connected without encryption unless `SslSettings` was set. If your connection string asks for TLS, your MongoDB server must support it and have a certificate that your application trusts.
 - **Refresh tokens are reusable by default.** `Client.RefreshTokenUsage` now defaults to `ReUse`; in IdentityServer4 it was `OneTimeOnly`. Clients already stored in MongoDB keep their value. To keep single-use tokens for new clients, set `RefreshTokenUsage = TokenUsage.OneTimeOnly`.
 - **`prompt=consent` can be skipped.** In Open.IdentityServer 3.1.6, if a request has `prompt=consent` and the user has to log in first, the consent page is not shown afterwards. Clients with `RequireConsent = true` always show it.
 - **Grants stored before this version have no session id**, so ending a session does not remove them. They stay valid until they expire or are revoked.
