@@ -9,7 +9,7 @@ It stores:
 
 Device codes and pushed authorization requests are not stored in MongoDB. Open.IdentityServer keeps them in memory unless you register your own `IDeviceFlowStore` and `IPushedAuthorizationRequestStore`, which you need to do if you run several instances.
 
-> **Upgrading from `IdentityServer4.Contrib.MongoDB`?** Package names, namespaces and some defaults have changed. Follow [UPDATE.md](UPDATE.md). Your existing MongoDB data still loads.
+> **Upgrading from `IdentityServer4.Contrib.MongoDB`?** Package names, namespaces and some defaults have changed. Follow [UPDATE.md](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/blob/dev/UPDATE.md). Your existing MongoDB data still loads.
 
 ## Requirements
 
@@ -18,18 +18,7 @@ Device codes and pushed authorization requests are not stored in MongoDB. Open.I
 
 ## Installation
 
-The package is not on NuGet yet. Until it is, build it from source with the .NET 11 SDK, which builds for both .NET versions:
-
 ```bash
-git clone https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB.git
-cd Open.IdentityServer.Contrib.MongoDB
-dotnet pack src/Open.IdentityServer.MongoDB -c Release -o artifacts/packages
-```
-
-Then, in your own project's folder, add the package from the `artifacts/packages` folder:
-
-```bash
-dotnet nuget add source /path/to/Open.IdentityServer.Contrib.MongoDB/artifacts/packages --name local-identityserver
 dotnet add package Open.IdentityServer.Contrib.MongoDB --prerelease
 ```
 
@@ -122,7 +111,7 @@ using (IServiceScope scope = app.Services.CreateScope())
 
 ## Running the sample
 
-[`src/Host`](src/Host) is a sample identity server with a login page. It needs MongoDB on `localhost:27017`, and adds sample clients, resources and scopes on first start. You can sign in with the test users in [`TestUsers.cs`](src/Host/Quickstart/TestUsers.cs).
+[`src/Host`](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/tree/dev/src/Host) is a sample identity server with a login page. It needs MongoDB on `localhost:27017`, and adds sample clients, resources and scopes on first start. You can sign in with the test users in [`TestUsers.cs`](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/blob/dev/src/Host/Quickstart/TestUsers.cs).
 
 ```bash
 docker run -d -p 27017:27017 mongo:8.0
@@ -133,15 +122,23 @@ Then open <http://localhost:5000>.
 
 ## Building
 
+You need the .NET 11 SDK, which builds for both .NET versions, and the .NET 10 runtime to run the tests on .NET 10.
+
 ```bash
-./build.sh      # Linux and macOS
-./build.ps1     # Windows
+dotnet build -c Release
+dotnet test -c Release --no-build
+dotnet pack src/Open.IdentityServer.MongoDB -c Release --no-build -o artifacts/packages
 ```
 
-You need the .NET 11 SDK and the .NET 10 runtime. This builds the solution, runs the tests on both .NET versions and writes the package to `artifacts/packages`.
+## Releasing
+
+Publishing a GitHub release pushes the package to nuget.org, using [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) instead of a stored API key.
+
+1. Set `Version` and `PackageReleaseNotes` in `src/Open.IdentityServer.MongoDB/Open.IdentityServer.MongoDB.csproj`, and merge to `dev`.
+2. Publish a GitHub release from `dev` with the same version as its tag, for example `5.0.0-rc.1`.
 
 ## License
 
-[Apache 2.0](LICENSE)
+[Apache 2.0](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/blob/dev/LICENSE)
 
 This project is based on [IdentityServer4.Contrib.MongoDB](https://github.com/diogodamiani/IdentityServer4.Contrib.MongoDB) by Diogo Damiani, which follows the official IdentityServer4 [EntityFramework](https://github.com/IdentityServer/IdentityServer4.EntityFramework) persistence layer.
