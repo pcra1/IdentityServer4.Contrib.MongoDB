@@ -5,7 +5,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace IdentityServer4.Quickstart.UI
+namespace Open.IdentityServer.Quickstart.UI
 {
     public class SecurityHeadersAttribute : ActionFilterAttribute
     {

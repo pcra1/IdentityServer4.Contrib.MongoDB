@@ -4,10 +4,10 @@
 
 using Microsoft.AspNetCore.Hosting;
 using System;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
-using Microsoft.AspNetCore;
 using Serilog.Events;
 
 namespace Host
@@ -16,7 +16,7 @@ namespace Host
     {
         public static void Main(string[] args)
         {
-            Console.Title = "IdentityServer4";
+            Console.Title = "Open.IdentityServer";
 
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Debug()
@@ -24,23 +24,22 @@ namespace Host
                 .MinimumLevel.Override("System", LogEventLevel.Warning)
                 .MinimumLevel.Override("Microsoft.AspNetCore.Authentication", LogEventLevel.Information)
                 .Enrich.FromLogContext()
-                .WriteTo.File(@"identityserver4_log.txt")
+                .WriteTo.File(@"identityserver_log.txt")
                 .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level}] {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}{NewLine}", theme: AnsiConsoleTheme.Literate)
                 .CreateLogger();
 
-            BuildWebHost(args).Run();
+            CreateHostBuilder(args).Build().Run();
         }
 
-        public static IWebHost BuildWebHost(string[] args)
+        public static IHostBuilder CreateHostBuilder(string[] args)
         {
-            return WebHost.CreateDefaultBuilder(args)
-                    .UseStartup<Startup>()
+            return Microsoft.Extensions.Hosting.Host.CreateDefaultBuilder(args)
+                    .ConfigureWebHostDefaults(builder => builder.UseStartup<Startup>())
                     .ConfigureLogging(builder =>
                     {
                         builder.ClearProviders();
                         builder.AddSerilog();
-                    })
-                    .Build();
-        }            
+                    });
+        }
     }
 }

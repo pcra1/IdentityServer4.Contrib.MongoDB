@@ -2,13 +2,13 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityServer4.Services;
-using IdentityServer4.Stores;
+using Open.IdentityServer.Services;
+using Open.IdentityServer.Stores;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 
-namespace IdentityServer4.Quickstart.UI
+namespace Open.IdentityServer.Quickstart.UI
 {
     /// <summary>
     /// This controller processes the consent UI
@@ -51,6 +51,12 @@ namespace IdentityServer4.Quickstart.UI
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(ConsentInputModel model)
         {
+            // guard against open redirects
+            if (!Url.IsLocalUrl(model.ReturnUrl))
+            {
+                return View("Error");
+            }
+
             var result = await _consent.ProcessConsent(model);
 
             if (result.IsRedirect)

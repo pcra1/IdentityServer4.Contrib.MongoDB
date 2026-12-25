@@ -2,10 +2,10 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Services;
-using IdentityServer4.Stores;
-using IdentityServer4.Test;
+using Open.IdentityServer;
+using Open.IdentityServer.Services;
+using Open.IdentityServer.Stores;
+using Open.IdentityServer.Test;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -15,11 +15,11 @@ using System.Security.Claims;
 using System.Security.Principal;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
-using IdentityServer4.Events;
-using IdentityServer4.Extensions;
-using IdentityServer4.Models;
+using Open.IdentityServer.Events;
+using Open.IdentityServer.Extensions;
+using Open.IdentityServer.Models;
 
-namespace IdentityServer4.Quickstart.UI
+namespace Open.IdentityServer.Quickstart.UI
 {
     /// <summary>
     /// This sample controller implements a typical login/logout/provision workflow for local and external accounts.
@@ -78,14 +78,14 @@ namespace IdentityServer4.Quickstart.UI
             {
                 // the user clicked the "cancel" button
                 var context = await _interaction.GetAuthorizationContextAsync(model.ReturnUrl);
-                if (context != null)
+                if (context != null && Url.IsLocalUrl(model.ReturnUrl))
                 {
                     // if the user cancels, send a result back into IdentityServer as if they 
                     // denied the consent (even if this client does not require consent).
                     // this will send back an access denied OIDC error response to the client.
                     await _interaction.GrantConsentAsync(context, new ConsentResponse { Error = AuthorizationError.AccessDenied });
                     
-                    // we can trust model.ReturnUrl since GetAuthorizationContextAsync returned non-null
+                    // the IsLocalUrl check above guards against open redirects
                     return Redirect(model.ReturnUrl);
                 }
                 else
@@ -122,8 +122,8 @@ namespace IdentityServer4.Quickstart.UI
 
                     await HttpContext.SignInAsync(isuser, props);
 
-                    // make sure the returnUrl is still valid, and if so redirect back to authorize endpoint or a local page
-                    if (_interaction.IsValidReturnUrl(model.ReturnUrl) || Url.IsLocalUrl(model.ReturnUrl))
+                    // make sure the returnUrl is local, and if so redirect back to authorize endpoint or a local page
+                    if (Url.IsLocalUrl(model.ReturnUrl))
                     {
                         return Redirect(model.ReturnUrl);
                     }
@@ -163,7 +163,7 @@ namespace IdentityServer4.Quickstart.UI
             {
                 // see if windows auth has already been requested and succeeded
                 var result = await HttpContext.AuthenticateAsync(AccountOptions.WindowsAuthenticationSchemeName);
-                if (result?.Principal is WindowsPrincipal wp)
+                if (OperatingSystem.IsWindows() && result?.Principal is WindowsPrincipal wp)
                 {
                     props.Items.Add("scheme", AccountOptions.WindowsAuthenticationSchemeName);
 
@@ -181,7 +181,7 @@ namespace IdentityServer4.Quickstart.UI
                     }
 
                     await HttpContext.SignInAsync(
-                        IdentityServer4.IdentityServerConstants.ExternalCookieAuthenticationScheme,
+                        Open.IdentityServer.IdentityServerConstants.ExternalCookieAuthenticationScheme,
                         new ClaimsPrincipal(id),
                         props);
                     return Redirect(props.RedirectUri);
@@ -207,7 +207,7 @@ namespace IdentityServer4.Quickstart.UI
         public async Task<IActionResult> ExternalLoginCallback()
         {
             // read external identity from the temporary cookie
-            var result = await HttpContext.AuthenticateAsync(IdentityServer4.IdentityServerConstants.ExternalCookieAuthenticationScheme);
+            var result = await HttpContext.AuthenticateAsync(Open.IdentityServer.IdentityServerConstants.ExternalCookieAuthenticationScheme);
             if (result?.Succeeded != true)
             {
                 throw new Exception("External authentication error");
@@ -280,11 +280,11 @@ namespace IdentityServer4.Quickstart.UI
             await HttpContext.SignInAsync(isuser, props);
 
             // delete temporary cookie used during external authentication
-            await HttpContext.SignOutAsync(IdentityServer4.IdentityServerConstants.ExternalCookieAuthenticationScheme);
+            await HttpContext.SignOutAsync(Open.IdentityServer.IdentityServerConstants.ExternalCookieAuthenticationScheme);
 
             // validate return URL and redirect back to authorization endpoint or a local page
             var returnUrl = result.Properties.Items["returnUrl"];
-            if (_interaction.IsValidReturnUrl(returnUrl) || Url.IsLocalUrl(returnUrl))
+            if (Url.IsLocalUrl(returnUrl))
             {
                 return Redirect(returnUrl);
             }
