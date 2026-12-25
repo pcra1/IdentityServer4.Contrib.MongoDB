@@ -78,14 +78,14 @@ namespace IdentityServer4.Quickstart.UI
             {
                 // the user clicked the "cancel" button
                 var context = await _interaction.GetAuthorizationContextAsync(model.ReturnUrl);
-                if (context != null)
+                if (context != null && Url.IsLocalUrl(model.ReturnUrl))
                 {
                     // if the user cancels, send a result back into IdentityServer as if they 
                     // denied the consent (even if this client does not require consent).
                     // this will send back an access denied OIDC error response to the client.
                     await _interaction.GrantConsentAsync(context, new ConsentResponse { Error = AuthorizationError.AccessDenied });
                     
-                    // we can trust model.ReturnUrl since GetAuthorizationContextAsync returned non-null
+                    // GetAuthorizationContextAsync alone can't be trusted here (CVE-2024-39694), hence the IsLocalUrl check above
                     return Redirect(model.ReturnUrl);
                 }
                 else
@@ -122,8 +122,9 @@ namespace IdentityServer4.Quickstart.UI
 
                     await HttpContext.SignInAsync(isuser, props);
 
-                    // make sure the returnUrl is still valid, and if so redirect back to authorize endpoint or a local page
-                    if (_interaction.IsValidReturnUrl(model.ReturnUrl) || Url.IsLocalUrl(model.ReturnUrl))
+                    // make sure the returnUrl is local, and if so redirect back to authorize endpoint or a local page
+                    // don't use IsValidReturnUrl for this: it accepts some non-local URLs (CVE-2024-39694)
+                    if (Url.IsLocalUrl(model.ReturnUrl))
                     {
                         return Redirect(model.ReturnUrl);
                     }
@@ -163,7 +164,7 @@ namespace IdentityServer4.Quickstart.UI
             {
                 // see if windows auth has already been requested and succeeded
                 var result = await HttpContext.AuthenticateAsync(AccountOptions.WindowsAuthenticationSchemeName);
-                if (result?.Principal is WindowsPrincipal wp)
+                if (OperatingSystem.IsWindows() && result?.Principal is WindowsPrincipal wp)
                 {
                     props.Items.Add("scheme", AccountOptions.WindowsAuthenticationSchemeName);
 
@@ -284,7 +285,7 @@ namespace IdentityServer4.Quickstart.UI
 
             // validate return URL and redirect back to authorization endpoint or a local page
             var returnUrl = result.Properties.Items["returnUrl"];
-            if (_interaction.IsValidReturnUrl(returnUrl) || Url.IsLocalUrl(returnUrl))
+            if (Url.IsLocalUrl(returnUrl))
             {
                 return Redirect(returnUrl);
             }

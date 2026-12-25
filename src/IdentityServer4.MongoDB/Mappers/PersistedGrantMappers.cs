@@ -1,35 +1,58 @@
 ﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
-
-using AutoMapper;
 using IdentityServer4.Models;
 
 namespace IdentityServer4.MongoDB.Mappers
 {
+    /// <summary>
+    /// Extension methods to map to/from entity/model for persisted grants.
+    /// </summary>
     public static class PersistedGrantMappers
     {
-        static PersistedGrantMappers()
-        {
-            Mapper = new MapperConfiguration(cfg =>cfg.AddProfile<PersistedGrantMapperProfile>())
-                .CreateMapper();
-        }
-
-        internal static IMapper Mapper { get; }
-
+        /// <summary>
+        /// Maps an entity to a model.
+        /// </summary>
         public static PersistedGrant ToModel(this Entities.PersistedGrant token)
         {
-            return token == null ? null : Mapper.Map<PersistedGrant>(token);
+            return token == null ? null : new PersistedGrant
+            {
+                Key = token.Key,
+                Type = token.Type,
+                SubjectId = token.SubjectId,
+                ClientId = token.ClientId,
+                CreationTime = token.CreationTime,
+                Expiration = token.Expiration,
+                Data = token.Data
+            };
         }
 
+        /// <summary>
+        /// Maps a model to an entity.
+        /// </summary>
         public static Entities.PersistedGrant ToEntity(this PersistedGrant token)
         {
-            return token == null ? null : Mapper.Map<Entities.PersistedGrant>(token);
+            if (token == null) return null;
+
+            Entities.PersistedGrant entity = new Entities.PersistedGrant();
+            token.UpdateEntity(entity);
+            return entity;
         }
 
+        /// <summary>
+        /// Copies the values of a model onto an existing entity.
+        /// </summary>
         public static void UpdateEntity(this PersistedGrant token, Entities.PersistedGrant target)
         {
-            Mapper.Map(token, target);
+            if (token == null || target == null) return;
+
+            target.Key = token.Key;
+            target.Type = token.Type;
+            target.SubjectId = token.SubjectId;
+            target.ClientId = token.ClientId;
+            target.CreationTime = token.CreationTime;
+            target.Expiration = token.Expiration;
+            target.Data = token.Data;
         }
     }
 }

@@ -51,6 +51,12 @@ namespace IdentityServer4.Quickstart.UI
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(ConsentInputModel model)
         {
+            // IdentityServer4 accepts some non-local return URLs as valid (CVE-2024-39694)
+            if (!Url.IsLocalUrl(model.ReturnUrl))
+            {
+                return View("Error");
+            }
+
             var result = await _consent.ProcessConsent(model);
 
             if (result.IsRedirect)

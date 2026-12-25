@@ -4,10 +4,10 @@
 
 using Microsoft.AspNetCore.Hosting;
 using System;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
-using Microsoft.AspNetCore;
 using Serilog.Events;
 
 namespace Host
@@ -28,19 +28,18 @@ namespace Host
                 .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level}] {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}{NewLine}", theme: AnsiConsoleTheme.Literate)
                 .CreateLogger();
 
-            BuildWebHost(args).Run();
+            CreateHostBuilder(args).Build().Run();
         }
 
-        public static IWebHost BuildWebHost(string[] args)
+        public static IHostBuilder CreateHostBuilder(string[] args)
         {
-            return WebHost.CreateDefaultBuilder(args)
-                    .UseStartup<Startup>()
+            return Microsoft.Extensions.Hosting.Host.CreateDefaultBuilder(args)
+                    .ConfigureWebHostDefaults(builder => builder.UseStartup<Startup>())
                     .ConfigureLogging(builder =>
                     {
                         builder.ClearProviders();
                         builder.AddSerilog();
-                    })
-                    .Build();
-        }            
+                    });
+        }
     }
 }

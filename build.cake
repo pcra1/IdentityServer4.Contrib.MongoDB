@@ -5,12 +5,9 @@ var configuration   = Argument<string>("configuration", "Release");
 // GLOBAL VARIABLES
 ///////////////////////////////////////////////////////////////////////////////
 var isAppVeyor          = AppVeyor.IsRunningOnAppVeyor;
-var isWindows           = IsRunningOnWindows();
-var netcore             = "netcoreapp1.1";
-var netstandard         = "netstandard1.5";
 
+var solution            = File("./IdentityServer4.MongoDB.sln");
 var libIS4MongoPath     = Directory("./src/IdentityServer4.MongoDB");
-var demoHostPath		= Directory("./src/Host");
 var buildArtifacts      = Directory("./artifacts/packages");
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -24,17 +21,10 @@ Task("Clean")
 Task("Restore")
     .Does(() =>
 {
-    var settings = new DotNetCoreRestoreSettings
+    DotNetRestore(solution, new DotNetRestoreSettings
     {
         Sources = new [] { "https://api.nuget.org/v3/index.json" }
-    };
-
-    var projects = GetFiles("./**/*.csproj");
-
-	foreach(var project in projects)
-	{
-	    DotNetCoreRestore(project.GetDirectory().FullPath, settings);
-    }
+    });
 });
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -43,57 +33,24 @@ Task("Build")
     .IsDependentOn("Restore")
     .Does(() =>
 {
-	var settings = new DotNetCoreBuildSettings 
+    DotNetBuild(solution, new DotNetBuildSettings
     {
-        Configuration = configuration
-    };
-	
-	var projects = GetFiles("./**/*.csproj");
-	
-	// main build (Windows local and Appveyor)
-    // build for all targets
-    if (isWindows)
-    {
-		foreach(var project in projects)
-		{
-			DotNetCoreBuild(project.GetDirectory().FullPath, settings);
-		}
-    }
-    // local mac / travis
-    // don't build for .net framework
-    else
-    {
-        settings.Framework = netstandard;
-        DotNetCoreBuild(libIS4MongoPath, settings);
-        
-        settings.Framework = netcore;
-        DotNetCoreBuild(demoHostPath, settings);
-	}
+        Configuration = configuration,
+        NoRestore = true
+    });
 });
 
 ///////////////////////////////////////////////////////////////////////////////
-//Task("Test")
-//    .IsDependentOn("Restore")
-//    .IsDependentOn("Clean")
-//    .Does(() =>
-//{
-//    var settings = new DotNetCoreTestSettings
-//    {
-//        Configuration = configuration
-//    };
-//
-//    if (!isWindows)
-//    {
-//        Information("Not running on Windows - skipping tests for full .NET Framework");
-//        settings.Framework = netcore;
-//    }
-//
-//    var projects = GetFiles("./test/**/*.csproj");
-//    foreach(var project in projects)
-//    {
-//        DotNetCoreTest(project.FullPath, settings);
-//    }
-//});
+Task("Test")
+    .IsDependentOn("Build")
+    .Does(() =>
+{
+    DotNetTest(solution, new DotNetTestSettings
+    {
+        Configuration = configuration,
+        NoBuild = true
+    });
+});
 
 ///////////////////////////////////////////////////////////////////////////////
 Task("Pack")
@@ -101,13 +58,7 @@ Task("Pack")
     .IsDependentOn("Clean")
     .Does(() =>
 {
-	if (!isWindows)
-    {
-        Information("Not running on Windows - skipping pack");
-        return;
-    }
-	
-    var settings = new DotNetCorePackSettings
+    var settings = new DotNetPackSettings
     {
         Configuration = configuration,
         OutputDirectory = buildArtifacts,
@@ -119,13 +70,13 @@ Task("Pack")
         settings.VersionSuffix = "build" + AppVeyor.Environment.Build.Number.ToString().PadLeft(5,'0');
     }
 
-    DotNetCorePack(libIS4MongoPath, settings);
+    DotNetPack(libIS4MongoPath, settings);
 });
 
 ///////////////////////////////////////////////////////////////////////////////
 Task("Default")
   .IsDependentOn("Build")
-  //.IsDependentOn("Test")
+  .IsDependentOn("Test")
   .IsDependentOn("Pack");
 
 RunTarget(target);

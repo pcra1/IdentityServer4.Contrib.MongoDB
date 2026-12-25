@@ -2,9 +2,9 @@
 
   <PropertyGroup>
     <Description>MongoDB persistence layer for IdentityServer4</Description>
-    <VersionPrefix>4.0.0-rc.2</VersionPrefix>
+    <VersionPrefix>5.0.0-rc.1</VersionPrefix>
     <Authors>Diogo Damiani</Authors>
-    <TargetFrameworks>netcoreapp3.1</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>IdentityServer4.Contrib.MongoDB</AssemblyName>
     <PackageId>IdentityServer4.Contrib.MongoDB</PackageId>
     <PackageTags>OAuth2;OAuth 2.0;OpenID Connect;Security;Identity;IdentityServer;MongoDB</PackageTags>
@@ -15,24 +15,27 @@
     <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
     <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
     <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
-    <Version>4.0.0-rc.2</Version>
-    <PackageReleaseNotes>Migration to .NET Core 3.1 and IdentityServer 4.0
-Fix #31, #34
-Token cleanup enhancement</PackageReleaseNotes>
+    <Version>5.0.0-rc.1</Version>
+    <PackageReleaseNotes>Migration to .NET 10 and IdentityServer 4.1.2
+MongoDB.Driver 3.x
+AutoMapper replaced by built-in mappers
+Fix loading of clients that have claims</PackageReleaseNotes>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <AssemblyVersion>4.0.0.1</AssemblyVersion>
-    <FileVersion>4.0.0.1</FileVersion>
+    <AssemblyVersion>5.0.0.0</AssemblyVersion>
+    <FileVersion>5.0.0.0</FileVersion>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="10.0.0" />
-    <PackageReference Include="IdentityServer4" Version="4.0.4" />
-    <PackageReference Include="MongoDB.Driver" Version="2.10.4" />
+    <PackageReference Include="IdentityServer4" Version="4.1.2" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.2" />
   </ItemGroup>
 
-  <ItemGroup Condition=" '$(TargetFramework)' == 'net462' ">
-    <Reference Include="System" />
-    <Reference Include="Microsoft.CSharp" />
+  <!-- IdentityServer4 is archived and asks for vulnerable versions of these, so ask for patched ones here. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
+    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.26.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
   </ItemGroup>
 </Project>
