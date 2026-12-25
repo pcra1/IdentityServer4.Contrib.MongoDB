@@ -4,7 +4,7 @@
     <Description>MongoDB persistence layer for Open.IdentityServer</Description>
     <VersionPrefix>5.0.0-rc.1</VersionPrefix>
     <Authors>Diogo Damiani</Authors>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <AssemblyName>Open.IdentityServer.Contrib.MongoDB</AssemblyName>
     <PackageId>Open.IdentityServer.Contrib.MongoDB</PackageId>
     <PackageTags>OAuth2;OAuth 2.0;OpenID Connect;Security;Identity;IdentityServer;MongoDB</PackageTags>
@@ -16,7 +16,8 @@
     <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
     <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
     <Version>5.0.0-rc.1</Version>
-    <PackageReleaseNotes>Migration to .NET 10 and Open.IdentityServer 3.1.6
+    <PackageReleaseNotes>Support for .NET 10 and .NET 11
+Migration to Open.IdentityServer 3.1.6
 MongoDB.Driver 3.x
 AutoMapper replaced by built-in mappers
 Fix loading of clients that have claims</PackageReleaseNotes>
@@ -34,6 +35,11 @@ Fix loading of clients that have claims</PackageReleaseNotes>
   <!-- Open.IdentityServer 3.1.6 brings in Microsoft.IdentityModel 8.23.0, which needs a vulnerable Microsoft.Bcl.Cryptography. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.26.0" />
+  </ItemGroup>
+
+  <!-- Open.IdentityServer only targets .NET 10, so ask for the matching ASP.NET Core package on .NET 11. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
   </ItemGroup>
 
 </Project>
