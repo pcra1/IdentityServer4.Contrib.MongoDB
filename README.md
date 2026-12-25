@@ -109,13 +109,19 @@ using (IServiceScope scope = app.Services.CreateScope())
 }
 ```
 
+### Single-use codes and tokens
+
+An authorization code can be redeemed once, and so can the refresh tokens of a client with `RefreshTokenUsage = TokenUsage.OneTimeOnly`. If several requests use the same one at the same time, one succeeds and the others get `invalid_grant`, also when they reach different instances.
+
+This relies on the services that `AddOperationalStore` registers. If you replace `IPersistedGrantStore` or `IAuthorizationCodeStore`, your implementation has to provide it.
+
 ## Running the sample
 
 [`samples`](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/tree/dev/samples) has an identity server that uses this package, with an API, a C# web app and a React browser app that sign in with it. Its [README](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/blob/dev/samples/README.md) explains how to run it.
 
 ## Building
 
-You need the .NET 11 SDK, which builds for both .NET versions, and the .NET 10 runtime to run the tests on .NET 10.
+You need the .NET 11 SDK, which builds for both .NET versions, and the .NET 10 runtime to run the tests on .NET 10. The tests also need MongoDB on `localhost:27017`, or at the connection string in the `MONGODB_CONNECTION_STRING` environment variable.
 
 ```bash
 dotnet build -c Release
