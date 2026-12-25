@@ -20,9 +20,12 @@ namespace Open.IdentityServer.MongoDB.Mappers
                 Key = token.Key,
                 Type = token.Type,
                 SubjectId = token.SubjectId,
+                SessionId = token.SessionId,
                 ClientId = token.ClientId,
+                Description = token.Description,
                 CreationTime = token.CreationTime,
                 Expiration = token.Expiration,
+                ConsumedTime = token.ConsumedTime,
                 Data = token.Data
             };
         }
@@ -49,9 +52,12 @@ namespace Open.IdentityServer.MongoDB.Mappers
             target.Key = token.Key;
             target.Type = token.Type;
             target.SubjectId = token.SubjectId;
+            target.SessionId = token.SessionId;
             target.ClientId = token.ClientId;
+            target.Description = token.Description;
             target.CreationTime = token.CreationTime;
             target.Expiration = token.Expiration;
+            target.ConsumedTime = token.ConsumedTime;
             target.Data = token.Data;
         }
     }

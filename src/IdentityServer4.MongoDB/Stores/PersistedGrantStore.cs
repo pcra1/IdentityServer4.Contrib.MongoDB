@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 
 namespace Open.IdentityServer.MongoDB.Stores
@@ -54,10 +55,7 @@ namespace Open.IdentityServer.MongoDB.Stores
         {
             Validate(filter);
 
-            var persistedGrants = _context.PersistedGrants.Where(
-                x => (string.IsNullOrWhiteSpace(filter.SubjectId) || x.SubjectId == filter.SubjectId) &&
-                                  (string.IsNullOrWhiteSpace(filter.ClientId) || x.ClientId == filter.ClientId) &&
-                                  (string.IsNullOrWhiteSpace(filter.Type) || x.Type == filter.Type)).ToList();
+            var persistedGrants = _context.PersistedGrants.Where(ToExpression(filter)).ToList();
 
             var model = persistedGrants.Select(x => x.ToModel());
 
@@ -81,21 +79,35 @@ namespace Open.IdentityServer.MongoDB.Stores
             
             _logger.LogDebug($"removing persisted grants from database for filter: {filter}");
 
-            _context.Remove(
-                x => (string.IsNullOrWhiteSpace(filter.SubjectId) || x.SubjectId == filter.SubjectId) &&
-                     (string.IsNullOrWhiteSpace(filter.ClientId) || x.ClientId == filter.ClientId) &&
-                     (string.IsNullOrWhiteSpace(filter.Type) || x.Type == filter.Type));
+            _context.Remove(ToExpression(filter));
 
             return Task.FromResult(0);
         }
 
-        private void Validate(PersistedGrantFilter filter)
+        private static Expression<Func<Entities.PersistedGrant, bool>> ToExpression(PersistedGrantFilter filter)
+        {
+            List<string> clientIds = WithoutBlanks(filter.ClientIds);
+            List<string> types = WithoutBlanks(filter.Types);
+
+            return x => (string.IsNullOrWhiteSpace(filter.SubjectId) || x.SubjectId == filter.SubjectId) &&
+                        (string.IsNullOrWhiteSpace(filter.SessionId) || x.SessionId == filter.SessionId) &&
+                        (clientIds.Count == 0 || clientIds.Contains(x.ClientId)) &&
+                        (types.Count == 0 || types.Contains(x.Type));
+        }
+
+        private static List<string> WithoutBlanks(IEnumerable<string> values)
+        {
+            return values.OrEmpty().Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        }
+
+        private static void Validate(PersistedGrantFilter filter)
         {
             if (filter == null) throw new ArgumentNullException(nameof(filter));
 
-            if (string.IsNullOrWhiteSpace(filter.ClientId) &&
-                string.IsNullOrWhiteSpace(filter.SubjectId) &&
-                string.IsNullOrWhiteSpace(filter.Type))
+            if (string.IsNullOrWhiteSpace(filter.SubjectId) &&
+                string.IsNullOrWhiteSpace(filter.SessionId) &&
+                WithoutBlanks(filter.ClientIds).Count == 0 &&
+                WithoutBlanks(filter.Types).Count == 0)
             {
                 throw new ArgumentException("No filter values set.", nameof(filter));
             }

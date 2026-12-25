@@ -13,9 +13,12 @@ namespace Open.IdentityServer.Tests.MongoDB.Mappers
                 Key = "key",
                 Type = "type",
                 SubjectId = "subject",
+                SessionId = "session",
                 ClientId = "client",
+                Description = "description",
                 CreationTime = new DateTime(2030, 1, 1),
                 Expiration = new DateTime(2030, 1, 2),
+                ConsumedTime = new DateTime(2030, 1, 3),
                 Data = "data"
             };
         }
