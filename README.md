@@ -13,12 +13,12 @@ Device codes and pushed authorization requests are not stored in MongoDB. Open.I
 
 ## Requirements
 
-- .NET 10
+- .NET 10 or .NET 11
 - MongoDB server 4.4 or later
 
 ## Installation
 
-The package is not on NuGet yet. Until it is, build it from source with the .NET 10 SDK:
+The package is not on NuGet yet. Until it is, build it from source with the .NET 11 SDK, which builds for both .NET versions:
 
 ```bash
 git clone https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB.git
@@ -126,7 +126,7 @@ using (IServiceScope scope = app.Services.CreateScope())
 
 ```bash
 docker run -d -p 27017:27017 mongo:8.0
-dotnet run --project src/Host
+dotnet run --project src/Host --framework net11.0
 ```
 
 Then open <http://localhost:5000>.
@@ -138,7 +138,7 @@ Then open <http://localhost:5000>.
 ./build.ps1     # Windows
 ```
 
-This builds the solution, runs the tests and writes the package to `artifacts/packages`.
+You need the .NET 11 SDK and the .NET 10 runtime. This builds the solution, runs the tests on both .NET versions and writes the package to `artifacts/packages`.
 
 ## License
 

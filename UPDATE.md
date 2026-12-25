@@ -2,7 +2,7 @@
 
 ## **v5.0.0**
 
-- The package now targets .NET 10. .NET Core 3.1 is no longer supported.
+- The package now targets .NET 10 and .NET 11. .NET Core 3.1 is no longer supported.
 - IdentityServer4 is replaced by [Open.IdentityServer](https://github.com/RockSolidKnowledge/Open.IdentityServer), a maintained Apache 2.0 fork. See the steps below.
 - `MongoDB.Driver` moved from 2.x to 3.x, which needs a MongoDB server 4.4 or later. If your own code also uses the driver, see its [upgrade guide](https://www.mongodb.com/docs/drivers/csharp/current/reference/upgrade/).
 - AutoMapper is no longer used. The public `*MapperProfile` classes are gone; the `ToModel()`, `ToEntity()` and `UpdateEntity()` extension methods are unchanged.
