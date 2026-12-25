@@ -1,10 +1,15 @@
 @page
+@using Microsoft.AspNetCore.Authentication
 @model IdentityServer.Pages.Account.LoginModel
 @{ ViewData["Title"] = "Sign in"; }
 
 @if (Model.ClientName is not null)
 {
     <p>Sign in to continue to <strong>@Model.ClientName</strong>.</p>
+}
+@if (Request.Query.ContainsKey("externalLoginFailed"))
+{
+    <p class="error" role="alert">The external login didn't work. Go back to the app and try again.</p>
 }
 <p class="muted">Use <code>alice</code> / <code>alice</code> or <code>bob</code> / <code>bob</code>.</p>
 
@@ -24,3 +29,16 @@
         <button asp-page-handler="Cancel" formnovalidate>Cancel</button>
     </div>
 </form>
+
+@if (Model.ExternalProviders.Count > 0)
+{
+    <section class="card">
+        <h2>Or use another account</h2>
+        <div class="actions">
+            @foreach (AuthenticationScheme provider in Model.ExternalProviders)
+            {
+                <a class="button" asp-page="/ExternalLogin/Challenge" asp-route-scheme="@provider.Name" asp-route-returnUrl="@Model.ReturnUrl">@provider.DisplayName</a>
+            }
+        </div>
+    </section>
+}

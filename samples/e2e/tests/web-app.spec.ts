@@ -4,7 +4,7 @@ import { expect, revoke, signIn, test } from './fixtures.ts';
 
 async function openSession(page: Page): Promise<void> {
   await page.goto(webAppUrl);
-  await page.getByRole('link', { name: 'Sign in' }).click();
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
   await signIn(page);
   await expect(page.getByRole('heading', { name: 'Allow C# web app?' })).toBeVisible();
   await page.getByRole('button', { name: 'Allow', exact: true }).click();
@@ -34,7 +34,7 @@ test('signs out of the app and the identity server', async ({ page, grants }) =>
   await openSession(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(`${webAppUrl}/`);
-  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
   expect(await grants.countDocuments({ ClientId: 'web-app' })).toBe(0);
 
   await page.goto(`${identityServerUrl}/Grants`);
@@ -48,7 +48,7 @@ test('signs out when the user signs out of the identity server', async ({ page }
   await expect(page).toHaveURL(`${identityServerUrl}/`);
 
   await page.goto(webAppUrl);
-  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
 });
 
 test('returns to the app when the user refuses consent', async ({ page, grants }) => {

@@ -1,4 +1,6 @@
 using IdentityServer.Configuration;
+using IdentityServer.Grants;
+using Open.IdentityServer;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -26,8 +28,37 @@ builder.Services
         cleanup.Enable = true; // off by default
         cleanup.Interval = 3600; // seconds
     })
+    .AddExtensionGrantValidator<TokenExchangeGrantValidator>()
     .AddTestUsers(SampleUsers.All)
     .AddDeveloperSigningCredential();
+
+// An external login. AddGoogle, AddMicrosoftAccount and other providers plug in the same way: any scheme with a
+// display name becomes a button on the login page.
+builder.Services.AddAuthentication().AddOpenIdConnect("example-provider", "Example provider", options =>
+{
+    // Holds the external identity until ExternalLogin/Callback turns it into a local sign-in.
+    options.SignInScheme = IdentityServerConstants.ExternalCookieAuthenticationScheme;
+    options.SignOutScheme = IdentityServerConstants.SignoutScheme;
+
+    options.Authority = "https://localhost:5004";
+    options.ClientId = "sample-identity-server";
+    options.ClientSecret = "external-secret";
+    options.ResponseType = "code";
+    options.CallbackPath = "/signin-external";
+    options.SignedOutCallbackPath = "/signout-callback-external";
+    options.Scope.Add("email");
+    options.MapInboundClaims = false;
+    options.GetClaimsFromUserInfoEndpoint = true;
+    options.SaveTokens = true; // the ID token is needed to sign out of the provider
+
+    // The user pressed Cancel at the provider, or the provider refused.
+    options.Events.OnRemoteFailure = context =>
+    {
+        context.Response.Redirect("/Account/Login?externalLoginFailed=true");
+        context.HandleResponse();
+        return Task.CompletedTask;
+    };
+});
 
 WebApplication app = builder.Build();
 

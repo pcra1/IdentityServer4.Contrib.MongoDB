@@ -10,6 +10,10 @@
     <PackageReference Include="Open.IdentityServer.Contrib.MongoDB" Version="5.0.0-rc.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
+  </ItemGroup>
+
   <!-- For working on the package itself: build with -p:UseLocalPackage=true. Remove this if you copy the sample. -->
   <ItemGroup Condition="'$(UseLocalPackage)' == 'true'">
     <ProjectReference Include="..\..\src\Open.IdentityServer.MongoDB\Open.IdentityServer.MongoDB.csproj" />

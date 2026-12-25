@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -10,7 +11,10 @@ using Open.IdentityServer.Test;
 namespace IdentityServer.Pages.Account;
 
 [AllowAnonymous]
-public sealed class LoginModel(IIdentityServerInteractionService interaction, TestUserStore users) : PageModel
+public sealed class LoginModel(
+    IIdentityServerInteractionService interaction,
+    IAuthenticationSchemeProvider schemes,
+    TestUserStore users) : PageModel
 {
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
@@ -20,11 +24,13 @@ public sealed class LoginModel(IIdentityServerInteractionService interaction, Te
 
     public string? ClientName { get; private set; }
 
+    public IReadOnlyList<AuthenticationScheme> ExternalProviders { get; private set; } = [];
+
     public async Task OnGetAsync()
     {
         AuthorizationRequest? request = await GetAuthorizationRequestAsync();
         Input.Username = request?.LoginHint ?? string.Empty;
-        SetClientName(request);
+        await PreparePageAsync(request);
     }
 
     public async Task<IActionResult> OnPostAsync()
@@ -41,7 +47,7 @@ public sealed class LoginModel(IIdentityServerInteractionService interaction, Te
             ModelState.AddModelError(string.Empty, "The username or password is wrong.");
         }
 
-        SetClientName(await GetAuthorizationRequestAsync());
+        await PreparePageAsync(await GetAuthorizationRequestAsync());
         return Page();
     }
 
@@ -66,8 +72,11 @@ public sealed class LoginModel(IIdentityServerInteractionService interaction, Te
     private async Task<AuthorizationRequest?> GetAuthorizationRequestAsync() =>
         Url.IsLocalUrl(ReturnUrl) ? await interaction.GetAuthorizationContextAsync(ReturnUrl) : null;
 
-    private void SetClientName(AuthorizationRequest? request) =>
+    private async Task PreparePageAsync(AuthorizationRequest? request)
+    {
         ClientName = request?.Client.ClientName ?? request?.Client.ClientId;
+        ExternalProviders = [.. (await schemes.GetAllSchemesAsync()).Where(scheme => scheme.DisplayName is not null)];
+    }
 
     public sealed class LoginInput
     {

@@ -1,7 +1,9 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Open.IdentityServer;
 using Open.IdentityServer.Models;
 using Open.IdentityServer.Services;
 
@@ -32,6 +34,16 @@ public sealed class LogoutModel(IIdentityServerInteractionService interaction) :
 
     private async Task<IActionResult> SignOutAsync(LogoutRequest? request)
     {
+        string? provider = User.FindFirstValue(JwtClaimTypes.IdentityProvider);
+        if (provider is not null && provider != IdentityServerConstants.LocalIdentityProvider)
+        {
+            // Keep the client's request, because the user comes back here after signing out of the provider.
+            string? logoutId = LogoutId ?? await interaction.CreateLogoutContextAsync();
+            await HttpContext.SignOutAsync();
+            return SignOut(
+                new AuthenticationProperties { RedirectUri = Url.Page("/Account/Logout", new { logoutId }) }, provider);
+        }
+
         await HttpContext.SignOutAsync();
 
         // Open.IdentityServer has already checked this address against the client's PostLogoutRedirectUris.

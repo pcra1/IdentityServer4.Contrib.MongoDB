@@ -20,6 +20,12 @@ export function SignIn(): ReactElement {
           <LogIn /> Sign in
         </Button>
       </div>
+      <p className="text-sm text-muted-foreground">
+        For existing apps only:{' '}
+        <a href="/legacy-implicit.html" className="underline">
+          the legacy implicit flow
+        </a>
+      </p>
     </>
   );
 }

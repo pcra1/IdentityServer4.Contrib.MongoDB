@@ -9,10 +9,12 @@ public sealed record Caller(string? SubjectId, string? ClientId, IReadOnlyList<s
 /// <summary>Calls the sample API with the signed-in user's access token.</summary>
 public sealed class ApiClient(HttpClient http, IHttpContextAccessor httpContextAccessor)
 {
+    /// <param name="accessToken">Another token to use instead of the signed-in user's.</param>
     /// <returns>The caller as the API sees it, or null when the API rejects the access token.</returns>
-    public async Task<Caller?> GetCallerAsync(CancellationToken cancellationToken)
+    public async Task<Caller?> GetCallerAsync(
+        CancellationToken cancellationToken, string? accessToken = null)
     {
-        string? accessToken = await httpContextAccessor.HttpContext!.GetTokenAsync("access_token");
+        accessToken ??= await httpContextAccessor.HttpContext!.GetTokenAsync("access_token");
 
         using HttpRequestMessage request = new(HttpMethod.Get, "/me");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);

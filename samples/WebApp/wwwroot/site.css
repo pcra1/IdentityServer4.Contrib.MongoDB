@@ -77,3 +77,4 @@ button.primary, .button.primary { background: var(--accent); color: light-dark(#
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.25rem; margin: 0; }
 dt { color: var(--muted); }
 dd { margin: 0; overflow-wrap: anywhere; }
+.legacy { margin-top: 2.5rem; }

@@ -22,7 +22,7 @@ public sealed class TokenRefresher(
             return "no_refresh_token";
         }
 
-        OpenIdConnectOptions options = optionsMonitor.Get(OpenIdConnectDefaults.AuthenticationScheme);
+        OpenIdConnectOptions options = optionsMonitor.Get(OidcSchemes.GetScheme(session.Properties));
         OpenIdConnectConfiguration configuration =
             await options.ConfigurationManager!.GetConfigurationAsync(cancellationToken);
 
