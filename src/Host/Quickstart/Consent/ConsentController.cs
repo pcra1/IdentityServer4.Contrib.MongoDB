@@ -51,7 +51,7 @@ namespace Open.IdentityServer.Quickstart.UI
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(ConsentInputModel model)
         {
-            // Open.IdentityServer accepts some non-local return URLs as valid (CVE-2024-39694)
+            // guard against open redirects
             if (!Url.IsLocalUrl(model.ReturnUrl))
             {
                 return View("Error");

@@ -3,12 +3,26 @@
 ## **v5.0.0**
 
 - The package now targets .NET 10. .NET Core 3.1 is no longer supported.
-- `MongoDB.Driver` moved from 2.x to 3.x, which needs a MongoDB server 4.4 or later. If your own code also uses the driver, see its [upgrade guide](https://www.mongodb.com/docs/drivers/csharp/current/reference/upgrade/). The stored documents keep the same format, so no data migration is needed.
+- IdentityServer4 is replaced by [Open.IdentityServer](https://github.com/RockSolidKnowledge/Open.IdentityServer), a maintained Apache 2.0 fork. See the steps below.
+- `MongoDB.Driver` moved from 2.x to 3.x, which needs a MongoDB server 4.4 or later. If your own code also uses the driver, see its [upgrade guide](https://www.mongodb.com/docs/drivers/csharp/current/reference/upgrade/).
 - AutoMapper is no longer used. The public `*MapperProfile` classes are gone; the `ToModel()`, `ToEntity()` and `UpdateEntity()` extension methods are unchanged.
 
-### Known vulnerability in IdentityServer4
+Existing MongoDB documents still load, so no data migration is needed.
 
-IdentityServer4 is archived, and its last version (4.1.2) is affected by [CVE-2024-39694](https://github.com/advisories/GHSA-ff4q-64jc-gx98), an open redirect that will not be patched. Restoring this package therefore reports `NU1902`. In your login, consent and external login pages, check every return URL with `IUrlHelper.IsLocalUrl` before redirecting to it, and don't rely on `IsValidReturnUrl` or `GetAuthorizationContextAsync` for that. The `Host` sample shows how.
+### Moving from IdentityServer4 to Open.IdentityServer
+
+1. Replace the `IdentityServer4.Contrib.MongoDB` package with `Open.IdentityServer.Contrib.MongoDB`, and any other `IdentityServer4` packages with their `Open.IdentityServer` versions.
+2. Replace the `IdentityServer4` namespace with `Open.IdentityServer` throughout your code, for example `IdentityServer4.MongoDB` with `Open.IdentityServer.MongoDB`.
+3. Replace `using IdentityModel;` with `using Open.IdentityServer;` where you use `JwtClaimTypes` or `OidcConstants`.
+
+The Open.IdentityServer [migration guide](https://docs.identityserver.com/openidentityserver/migrating/from_ids4) has more detail. Skip its database steps, which are for SQL databases.
+
+### Behaviour to check
+
+- **Refresh tokens are reusable by default.** `Client.RefreshTokenUsage` now defaults to `ReUse`; in IdentityServer4 it was `OneTimeOnly`. Clients already stored in MongoDB keep their value. To keep single-use tokens for new clients, set `RefreshTokenUsage = TokenUsage.OneTimeOnly`.
+- **`prompt=consent` can be skipped.** In Open.IdentityServer 3.1.6, if a request has `prompt=consent` and the user has to log in first, the consent page is not shown afterwards. Clients with `RequireConsent = true` always show it.
+- **Grants stored before this version have no session id**, so ending a session does not remove them. They stay valid until they expire or are revoked.
+- **Pushed authorization requests and device codes are kept in memory**, not in MongoDB. If you run several instances, register your own `IPushedAuthorizationRequestStore` and `IDeviceFlowStore`.
 
 ## **v4.0.0**
 

@@ -85,7 +85,7 @@ namespace Open.IdentityServer.Quickstart.UI
                     // this will send back an access denied OIDC error response to the client.
                     await _interaction.GrantConsentAsync(context, new ConsentResponse { Error = AuthorizationError.AccessDenied });
                     
-                    // GetAuthorizationContextAsync alone can't be trusted here (CVE-2024-39694), hence the IsLocalUrl check above
+                    // the IsLocalUrl check above guards against open redirects
                     return Redirect(model.ReturnUrl);
                 }
                 else
@@ -123,7 +123,6 @@ namespace Open.IdentityServer.Quickstart.UI
                     await HttpContext.SignInAsync(isuser, props);
 
                     // make sure the returnUrl is local, and if so redirect back to authorize endpoint or a local page
-                    // don't use IsValidReturnUrl for this: it accepts some non-local URLs (CVE-2024-39694)
                     if (Url.IsLocalUrl(model.ReturnUrl))
                     {
                         return Redirect(model.ReturnUrl);
