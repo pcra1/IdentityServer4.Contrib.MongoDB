@@ -2,15 +2,18 @@
 
   <PropertyGroup>
     <Description>MongoDB persistence layer for Open.IdentityServer</Description>
-    <VersionPrefix>5.0.0-rc.1</VersionPrefix>
-    <Authors>Diogo Damiani</Authors>
+    <Authors>Diogo Damiani, pcra1</Authors>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <AssemblyName>Open.IdentityServer.Contrib.MongoDB</AssemblyName>
     <PackageId>Open.IdentityServer.Contrib.MongoDB</PackageId>
     <PackageTags>OAuth2;OAuth 2.0;OpenID Connect;Security;Identity;IdentityServer;MongoDB</PackageTags>
-    <PackageIconUrl>https://identityserver.github.io/Documentation/assets/images/icons/IDserver_icon128.jpg</PackageIconUrl>
-    <PackageProjectUrl>https://github.com/diogodamiani/IdentityServer4.MongoDB</PackageProjectUrl>
-    <PackageLicenseUrl>https://github.com/diogodamiani/IdentityServer4.MongoDB/LICENSE</PackageLicenseUrl>
+    <PackageProjectUrl>https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
     <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
     <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
@@ -26,6 +29,10 @@ Fix loading of clients that have claims</PackageReleaseNotes>
     <FileVersion>5.0.0.0</FileVersion>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md;..\..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Open.IdentityServer" Version="3.1.6" />
