@@ -49,14 +49,15 @@ db.Clients.find({}, { ClientId: 1, AllowedCorsOrigins: 1 })
 db.PersistedGrants.find({}, { Type: 1, ClientId: 1, SubjectId: 1, Expiration: 1 })
 ```
 
-After you sign in, `PersistedGrants` holds a `refresh_token` for each app, and a `user_consent` for the web app. Now revoke an app on the [grants page](https://localhost:5001/Grants) and run the query again: its documents are gone, and **Refresh token** in that app fails. Access tokens that were already issued keep working until they expire, because the API checks them without asking the identity server.
+After you sign in, `PersistedGrants` holds a `refresh_token` for each app. Now revoke an app on the [grants page](https://localhost:5001/Grants) and run the query again: its documents are gone, and **Refresh token** in that app fails. Access tokens that were already issued keep working until they expire, because the API checks them without asking the identity server.
 
 ## Where to look
 
 - **Registering the stores:** [`IdentityServer/Program.cs`](IdentityServer/Program.cs).
-- **Clients and resources:** [`SampleConfiguration.cs`](IdentityServer/Configuration/SampleConfiguration.cs) defines them, and [`ConfigurationSeeder.cs`](IdentityServer/Configuration/ConfigurationSeeder.cs) saves the missing ones on start. If you change one that is already saved, drop the database to load it again.
-- **Refresh tokens:** new clients get reusable refresh tokens by default. The web app keeps that, because it has a secret. The browser app can't keep one, so it sets `RefreshTokenUsage = TokenUsage.OneTimeOnly`.
-- **Consent:** the web app's client sets `RequireConsent = true`. In Open.IdentityServer 3.1.6, `prompt=consent` alone doesn't show the consent page if the user has to log in first.
+- **Clients and resources:** [`SampleConfiguration.cs`](IdentityServer/Configuration/SampleConfiguration.cs) defines them, and [`ConfigurationSeeder.cs`](IdentityServer/Configuration/ConfigurationSeeder.cs) saves them when the database is empty. After that, MongoDB is the only source, so drop the database if you want to load your changes.
+- **Refresh tokens:** new clients get reusable refresh tokens by default. The web app keeps that, because it has a secret. The browser app can't keep one, so it sets `RefreshTokenUsage = TokenUsage.OneTimeOnly`, which replaces the token on each use, and a shorter lifetime.
+- **Signing out:** both apps revoke their refresh token, which would otherwise keep working. Signing out of the identity server also signs the user out of the web app, through its `FrontChannelLogoutUri`. The browser app doesn't have one, so it stays signed in until its own **Sign out** is used or its refresh token expires.
+- **Consent:** the web app's client sets `RequireConsent = true`. In Open.IdentityServer 3.1.6, `prompt=consent` alone doesn't show the consent page if the user has to log in first. The page can't remember the answer, because Open.IdentityServer always asks again when an app requests `offline_access`.
 - **Return URLs:** the [login page](IdentityServer/Pages/Account/Login.cshtml.cs) checks them with `Url.IsLocalUrl` before every redirect. Do the same in your own pages, because login pages based on the IdentityServer4 quickstart can have the open redirect described in CVE-2024-39694.
 - **CORS:** the identity server allows the origins in each client's `AllowedCorsOrigins`. The API has its own list in [`Api/appsettings.json`](Api/appsettings.json).
 
@@ -64,7 +65,7 @@ After you sign in, `PersistedGrants` holds a `refresh_token` for each app, and a
 
 - Replace the test users in `SampleUsers.cs` with a real user store. This package doesn't store users.
 - Replace `AddDeveloperSigningCredential` with a signing key that you manage.
-- Replace the client secret, and keep it out of source control.
+- Replace the web app's client secret, and keep it out of source control. The identity server uses the hash in the `Clients` collection, so changing only `SampleConfiguration.cs` leaves the old secret working.
 - Connect to MongoDB with TLS, by adding `tls=true` to the connection string or using a `mongodb+srv://` address.
 - If you run several instances, register your own `IDeviceFlowStore` and `IPushedAuthorizationRequestStore`. Device codes and pushed authorization requests are kept in memory otherwise.
 

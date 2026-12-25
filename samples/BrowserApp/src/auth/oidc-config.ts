@@ -14,6 +14,9 @@ export const oidcConfig: AuthProviderProps = {
   // The ID token leaves out the profile claims, such as the user's name, so read them from the user info endpoint.
   loadUserInfo: true,
 
+  // Signing out doesn't end the refresh token by itself.
+  revokeTokensOnSignout: true,
+
   // Any script on the page can read these tokens. For high-value APIs, keep them on a server instead,
   // as the C# web app does.
   userStore: new WebStorageStateStore({ store: window.sessionStorage }),

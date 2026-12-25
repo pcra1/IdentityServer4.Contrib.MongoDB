@@ -15,8 +15,7 @@ test('signs in, calls the API and refreshes the token until the grant is revoked
   await openSession(page);
   await expect(page.getByText('web-app', { exact: true })).toBeVisible();
 
-  const types: string[] = await grants.distinct('Type', { ClientId: 'web-app', SubjectId: '1' });
-  expect(types.sort()).toEqual(['refresh_token', 'user_consent']);
+  expect(await grants.distinct('Type', { ClientId: 'web-app', SubjectId: '1' })).toEqual(['refresh_token']);
 
   const expiresAt: string = await page.getByTestId('expires-at').innerText();
   await page.getByRole('button', { name: 'Refresh token' }).click();
@@ -36,9 +35,20 @@ test('signs out of the app and the identity server', async ({ page, grants }) =>
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(`${webAppUrl}/`);
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  expect(await grants.countDocuments({ ClientId: 'web-app' })).toBe(0);
 
   await page.goto(`${identityServerUrl}/Grants`);
   await expect(page.getByLabel('Username')).toBeVisible();
+});
+
+test('signs out when the user signs out of the identity server', async ({ page }) => {
+  await openSession(page);
+  await page.goto(`${identityServerUrl}/Account/Logout`);
+  await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(`${identityServerUrl}/`);
+
+  await page.goto(webAppUrl);
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
 });
 
 test('returns to the app when the user refuses consent', async ({ page, grants }) => {

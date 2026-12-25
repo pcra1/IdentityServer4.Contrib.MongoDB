@@ -5,47 +5,40 @@ using Open.IdentityServer.MongoDB.Mappers;
 namespace IdentityServer.Configuration;
 
 /// <summary>
-/// Adds the sample clients and resources that are not in MongoDB yet. Existing documents are left alone,
-/// so drop the database after changing <see cref="SampleConfiguration"/>.
+/// Adds the sample clients and resources to an empty database. After that, MongoDB is the only source: changes to
+/// <see cref="SampleConfiguration"/> have no effect until you drop the database, and what you delete stays deleted.
+/// Start a single instance the first time, because this doesn't stop two from adding everything twice.
 /// </summary>
 public sealed class ConfigurationSeeder(IConfigurationDbContext context, ILogger<ConfigurationSeeder> logger)
 {
     public async Task SeedAsync()
     {
+        if (context.Clients.Any() || context.IdentityResources.Any() || context.ApiResources.Any() || context.ApiScopes.Any())
+        {
+            logger.LogInformation("MongoDB already has clients or resources, so none were added");
+            return;
+        }
+
         foreach (IdentityResource resource in SampleConfiguration.IdentityResources)
         {
-            if (!context.IdentityResources.Any(existing => existing.Name == resource.Name))
-            {
-                await context.AddIdentityResource(resource.ToEntity());
-                logger.LogInformation("Added identity resource {Name}", resource.Name);
-            }
+            await context.AddIdentityResource(resource.ToEntity());
         }
 
         foreach (ApiScope scope in SampleConfiguration.ApiScopes)
         {
-            if (!context.ApiScopes.Any(existing => existing.Name == scope.Name))
-            {
-                await context.AddApiScope(scope.ToEntity());
-                logger.LogInformation("Added API scope {Name}", scope.Name);
-            }
+            await context.AddApiScope(scope.ToEntity());
         }
 
         foreach (ApiResource resource in SampleConfiguration.ApiResources)
         {
-            if (!context.ApiResources.Any(existing => existing.Name == resource.Name))
-            {
-                await context.AddApiResource(resource.ToEntity());
-                logger.LogInformation("Added API resource {Name}", resource.Name);
-            }
+            await context.AddApiResource(resource.ToEntity());
         }
 
         foreach (Client client in SampleConfiguration.Clients)
         {
-            if (!context.Clients.Any(existing => existing.ClientId == client.ClientId))
-            {
-                await context.AddClient(client.ToEntity());
-                logger.LogInformation("Added client {ClientId}", client.ClientId);
-            }
+            await context.AddClient(client.ToEntity());
         }
+
+        logger.LogInformation("Added the sample clients and resources to MongoDB");
     }
 }

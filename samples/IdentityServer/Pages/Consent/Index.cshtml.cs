@@ -24,6 +24,10 @@ public sealed class IndexModel(IIdentityServerInteractionService interaction) : 
 
     public string ClientName => _request.Client.ClientName ?? _request.Client.ClientId;
 
+    /// <summary>Open.IdentityServer always asks again when an app wants offline access, whatever was remembered.</summary>
+    public bool CanRememberConsent =>
+        _request.Client.AllowRememberConsent && !_request.ValidatedResources.Resources.OfflineAccess;
+
     public IReadOnlyList<ScopeItem> Scopes { get; private set; } = [];
 
     /// <summary>Loads the authorization request before any handler, and rejects return URLs that are not local.</summary>
@@ -56,7 +60,7 @@ public sealed class IndexModel(IIdentityServerInteractionService interaction) : 
         await interaction.GrantConsentAsync(_request, new ConsentResponse
         {
             ScopesValuesConsented = consented,
-            RememberConsent = RememberConsent,
+            RememberConsent = CanRememberConsent && RememberConsent,
         });
 
         return LocalRedirect(ReturnUrl!);

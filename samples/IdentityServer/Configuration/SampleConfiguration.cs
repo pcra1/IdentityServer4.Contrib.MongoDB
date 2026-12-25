@@ -3,7 +3,7 @@ using Open.IdentityServer.Models;
 
 namespace IdentityServer.Configuration;
 
-/// <summary>The clients and resources that are saved to MongoDB on first start.</summary>
+/// <summary>The clients and resources that are saved to MongoDB when it is empty.</summary>
 public static class SampleConfiguration
 {
     public const string ApiScopeName = "sample-api.read";
@@ -42,6 +42,10 @@ public static class SampleConfiguration
 
             RedirectUris = { "https://localhost:5002/signin-oidc" },
             PostLogoutRedirectUris = { "https://localhost:5002/signout-callback-oidc" },
+
+            // Signs the user out of this app when they sign out of another one.
+            FrontChannelLogoutUri = "https://localhost:5002/signout-oidc",
+
             AllowedScopes = { "openid", "profile", "email", ApiScopeName },
 
             // ReUse is the default in Open.IdentityServer. It suits a client that can keep a secret,
@@ -64,9 +68,10 @@ public static class SampleConfiguration
             // The package reads the allowed CORS origins from the clients in MongoDB.
             AllowedCorsOrigins = { "http://localhost:5173" },
 
-            // A public client has no secret, so each refresh token works only once.
+            // A stolen refresh token works without a secret here, so replace it on each use and keep its lifetime short.
             AllowOfflineAccess = true,
             RefreshTokenUsage = TokenUsage.OneTimeOnly,
+            AbsoluteRefreshTokenLifetime = 8 * 60 * 60, // seconds; the default is 30 days
         },
     ];
 }

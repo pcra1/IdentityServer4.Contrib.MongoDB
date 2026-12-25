@@ -9,7 +9,8 @@ using WebApp.Services;
 namespace WebApp.Pages;
 
 [Authorize]
-public sealed class SessionModel(ApiClient api, TokenRefresher tokenRefresher) : PageModel
+public sealed class SessionModel(
+    ApiClient api, TokenRefresher tokenRefresher, TokenRevoker tokenRevoker) : PageModel
 {
     public Caller? Caller { get; private set; }
 
@@ -31,8 +32,12 @@ public sealed class SessionModel(ApiClient api, TokenRefresher tokenRefresher) :
     }
 
     // Signs out of this app and of the identity server.
-    public IActionResult OnPostSignOut() => SignOut(
-        new AuthenticationProperties { RedirectUri = "/" },
-        CookieAuthenticationDefaults.AuthenticationScheme,
-        OpenIdConnectDefaults.AuthenticationScheme);
+    public async Task<IActionResult> OnPostSignOutAsync(CancellationToken cancellationToken)
+    {
+        await tokenRevoker.RevokeAsync(cancellationToken);
+        return SignOut(
+            new AuthenticationProperties { RedirectUri = "/" },
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            OpenIdConnectDefaults.AuthenticationScheme);
+    }
 }

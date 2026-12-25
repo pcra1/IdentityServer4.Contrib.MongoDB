@@ -13,6 +13,11 @@ public sealed class LogoutModel(IIdentityServerInteractionService interaction) :
     [BindProperty(SupportsGet = true)]
     public string? LogoutId { get; set; }
 
+    /// <summary>Calls the FrontChannelLogoutUri of each app that the user signed in to. Set once they are signed out.</summary>
+    public string? SignOutIframeUrl { get; private set; }
+
+    public string RedirectUri { get; private set; } = "/";
+
     public async Task<IActionResult> OnGetAsync()
     {
         LogoutRequest? request = await interaction.GetLogoutContextAsync(LogoutId);
@@ -30,6 +35,10 @@ public sealed class LogoutModel(IIdentityServerInteractionService interaction) :
         await HttpContext.SignOutAsync();
 
         // Open.IdentityServer has already checked this address against the client's PostLogoutRedirectUris.
-        return request?.PostLogoutRedirectUri is string redirectUri ? Redirect(redirectUri) : RedirectToPage("/Index");
+        RedirectUri = request?.PostLogoutRedirectUri ?? "/";
+        SignOutIframeUrl = request?.SignOutIFrameUrl;
+
+        // The page has to load the frame before the user moves on.
+        return SignOutIframeUrl is null ? Redirect(RedirectUri) : Page();
     }
 }

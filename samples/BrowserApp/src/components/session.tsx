@@ -21,7 +21,7 @@ export function Session({ user }: { user: User }): ReactElement {
 
   async function refresh(): Promise<void> {
     setRefreshState('refreshing');
-    // Uses the refresh token. Resolves to null when the identity server rejects it.
+    // Uses the refresh token. Resolves to null and sets auth.error when that fails.
     const refreshed: User | null = await auth.signinSilent();
     setRefreshState(refreshed ? 'refreshed' : 'failed');
   }
@@ -58,7 +58,7 @@ export function Session({ user }: { user: User }): ReactElement {
         {refreshState === 'refreshed' && <p role="status">The access token was refreshed.</p>}
         {refreshState === 'failed' && (
           <p role="alert" className="text-destructive">
-            The refresh token was rejected. Sign out and in again.
+            The token was not refreshed: {auth.error?.message}
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-3">

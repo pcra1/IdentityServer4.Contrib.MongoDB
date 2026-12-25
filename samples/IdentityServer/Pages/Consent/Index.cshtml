@@ -18,11 +18,14 @@
             }
         </label>
     }
-    <hr />
-    <label class="check">
-        <input asp-for="RememberConsent" />
-        Remember my choice
-    </label>
+    @if (Model.CanRememberConsent)
+    {
+        <hr />
+        <label class="check">
+            <input asp-for="RememberConsent" />
+            Remember my choice
+        </label>
+    }
     <div class="actions">
         <button class="primary">Allow</button>
         <button asp-page-handler="Deny">Don't allow</button>
