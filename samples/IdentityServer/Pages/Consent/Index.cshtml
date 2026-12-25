@@ -1,0 +1,30 @@
+@page
+@model IdentityServer.Pages.Consent.IndexModel
+@{ ViewData["Title"] = $"Allow {Model.ClientName}?"; }
+
+<p><strong>@Model.ClientName</strong> is asking for access to:</p>
+
+<form method="post" class="card">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div asp-validation-summary="All" class="error"></div>
+    @foreach (IdentityServer.Pages.Consent.ScopeItem scope in Model.Scopes)
+    {
+        <label class="check">
+            <input type="checkbox" name="ConsentedScopes" value="@scope.Name" checked="@scope.Checked" disabled="@scope.Required" />
+            @scope.DisplayName
+            @if (scope.Required)
+            {
+                <span class="muted">(required)</span>
+            }
+        </label>
+    }
+    <hr />
+    <label class="check">
+        <input asp-for="RememberConsent" />
+        Remember my choice
+    </label>
+    <div class="actions">
+        <button class="primary">Allow</button>
+        <button asp-page-handler="Deny">Don't allow</button>
+    </div>
+</form>

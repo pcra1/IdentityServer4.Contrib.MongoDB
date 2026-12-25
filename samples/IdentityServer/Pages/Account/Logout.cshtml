@@ -1,0 +1,9 @@
+@page
+@model IdentityServer.Pages.Account.LogoutModel
+@{ ViewData["Title"] = "Sign out"; }
+
+<form method="post" class="card">
+    <input type="hidden" asp-for="LogoutId" />
+    <p>Do you want to sign out of the identity server?</p>
+    <button class="primary">Sign out</button>
+</form>

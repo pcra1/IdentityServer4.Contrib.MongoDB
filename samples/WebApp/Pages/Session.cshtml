@@ -1,0 +1,51 @@
+@page
+@using System.Security.Claims
+@model WebApp.Pages.SessionModel
+@{ ViewData["Title"] = $"Hello, {User.Identity?.Name}"; }
+
+<section class="card">
+    <h2>What the API sees</h2>
+    @if (Model.Caller is null)
+    {
+        <p class="error" role="alert">The API rejected the access token. Try refreshing it.</p>
+    }
+    else
+    {
+        <dl>
+            <dt>User</dt>
+            <dd>@Model.Caller.SubjectId</dd>
+            <dt>Client</dt>
+            <dd>@Model.Caller.ClientId</dd>
+            <dt>Scopes</dt>
+            <dd>@string.Join(", ", Model.Caller.Scopes)</dd>
+        </dl>
+    }
+</section>
+
+<section class="card">
+    <h2>Access token</h2>
+    <p>Expires at <time data-testid="expires-at">@Model.ExpiresAt</time></p>
+    @if (Model.RefreshResult == "ok")
+    {
+        <p role="status">The access token was refreshed.</p>
+    }
+    else if (Model.RefreshResult is not null)
+    {
+        <p class="error" role="alert">The refresh token was rejected (@Model.RefreshResult). Sign out and in again.</p>
+    }
+    <form method="post" class="actions">
+        <button class="primary" asp-page-handler="Refresh">Refresh token</button>
+        <button asp-page-handler="SignOut">Sign out</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Your claims</h2>
+    <dl>
+        @foreach (Claim claim in User.Claims)
+        {
+            <dt>@claim.Type</dt>
+            <dd>@claim.Value</dd>
+        }
+    </dl>
+</section>

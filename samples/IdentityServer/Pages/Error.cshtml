@@ -1,0 +1,15 @@
+@page
+@model ErrorModel
+@{ ViewData["Title"] = "Something went wrong"; }
+
+<div class="card">
+    <p class="error">@(Model.Message?.Error ?? "unknown_error")</p>
+    @if (Model.Message?.ErrorDescription is string description)
+    {
+        <p>@description</p>
+    }
+    @if (Model.Message?.RequestId is string requestId)
+    {
+        <p class="muted">Request @requestId</p>
+    }
+</div>

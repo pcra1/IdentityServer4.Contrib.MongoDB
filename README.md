@@ -111,14 +111,7 @@ using (IServiceScope scope = app.Services.CreateScope())
 
 ## Running the sample
 
-[`src/Host`](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/tree/dev/src/Host) is a sample identity server with a login page. It needs MongoDB on `localhost:27017`, and adds sample clients, resources and scopes on first start. You can sign in with the test users in [`TestUsers.cs`](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/blob/dev/src/Host/Quickstart/TestUsers.cs).
-
-```bash
-docker run -d -p 27017:27017 mongo:8.0
-dotnet run --project src/Host --framework net11.0
-```
-
-Then open <http://localhost:5000>.
+[`samples`](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/tree/dev/samples) has an identity server that uses this package, with an API, a C# web app and a React browser app that sign in with it. Its [README](https://github.com/pcra1/Open.IdentityServer.Contrib.MongoDB/blob/dev/samples/README.md) explains how to run it.
 
 ## Building
 
